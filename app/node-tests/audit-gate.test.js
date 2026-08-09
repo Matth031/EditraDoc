@@ -1,23 +1,21 @@
 /**
  * Tests unitaires — logique allowlist de la gate audit (sans appeler npm audit).
+ * CJS + import() dynamique du module ESM scripts/run-audit-gate.mjs.
  */
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import {
-  collectFailingAdvisories,
-  normalizeAdvisoryId,
-  partitionAdvisories
-} from "../scripts/run-audit-gate.mjs";
+const assert = require("node:assert/strict");
+const { describe, test } = require("node:test");
 
 describe("run-audit-gate allowlist", () => {
-  test("normalizeAdvisoryId extrait GHSA depuis l'URL", () => {
+  test("normalizeAdvisoryId extrait GHSA depuis l'URL", async () => {
+    const { normalizeAdvisoryId } = await import("../scripts/run-audit-gate.mjs");
     assert.equal(
       normalizeAdvisoryId("https://github.com/advisories/GHSA-hq66-cqwq-w95j", null),
       "GHSA-hq66-cqwq-w95j"
     );
   });
 
-  test("collectFailingAdvisories ignore moderate et via string", () => {
+  test("collectFailingAdvisories ignore moderate et via string", async () => {
+    const { collectFailingAdvisories } = await import("../scripts/run-audit-gate.mjs");
     const advisories = collectFailingAdvisories({
       vulnerabilities: {
         dompurify: {
@@ -50,7 +48,8 @@ describe("run-audit-gate allowlist", () => {
     assert.equal(advisories[0].package, "electron");
   });
 
-  test("partitionAdvisories : allowlist active vs nouvelle vs expirée", () => {
+  test("partitionAdvisories : allowlist active vs nouvelle vs expirée", async () => {
+    const { partitionAdvisories } = await import("../scripts/run-audit-gate.mjs");
     const advisories = [
       {
         id: "GHSA-tracked-aaaa-bbbb",
