@@ -62,6 +62,9 @@ jobs:
       - name: Verify dev assets
         run: npm run test:verify-assets
 
+      - name: Verify third-party licenses (warn mode)
+        run: npm run test:licenses
+
       - name: Prettier check
         run: npm run format:check
 

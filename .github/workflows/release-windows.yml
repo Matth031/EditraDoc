@@ -35,6 +35,9 @@ jobs:
         # dist:win copie EditraDoc-Setup.exe à la racine du dépôt et génère latest.json
         run: npm run dist:win
 
+      - name: Verify third-party licenses in packaged app (warn mode)
+        run: npm run test:licenses:packaged
+
       - name: Regression export image (Python embeddé + build packagé)
         run: npm run test:embedded-python && npm run test:packaged-export
 
