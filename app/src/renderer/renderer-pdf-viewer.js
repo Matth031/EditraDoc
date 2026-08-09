@@ -364,8 +364,7 @@
       data,
       disableFontFace: true,
       // GHSA-hq66-cqwq-w95j / CVE-2026-16633 : couper le scripting PDF + eval
-      // (pdfjs-dist 5.6.205 — enableScripting opt-in côté AnnotationLayer ;
-      // isEvalSupported présent et défaut true via `!== false`).
+      // Défense en profondeur (PR-SECU-PDFJS-01) : gardés après bump 6.2.108.
       enableScripting: false,
       isEvalSupported: false
     });
