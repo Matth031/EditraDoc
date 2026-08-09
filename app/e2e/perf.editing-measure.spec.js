@@ -8,7 +8,7 @@ const e2eCi = require("./electron-ci-env");
 const path = require("path");
 const fs = require("fs");
 const { execFileSync } = require("node:child_process");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 const REPO_ROOT = path.resolve(process.cwd(), "..");
 const FIXTURE_PATH = path.join(REPO_ROOT, "tests", "pdf_perf_75pages.pdf");
@@ -53,10 +53,14 @@ async function openPdf(app, page, pdfPath) {
     }
     window.__editifyPerfInstrument?.resetAll?.();
   });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 120000 });
   await waitForPdfPagesRendered(page, { timeoutMs: 600000 });
   await expect(page.locator("#annotationLayer")).toHaveCount(1, { timeout: 30000 });

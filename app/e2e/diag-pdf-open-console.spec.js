@@ -6,6 +6,7 @@
  * Voir scripts/diag-e2e-console.md
  */
 const { test, _electron: electron } = require("./editra-test");
+const { evaluateInElectronMain } = require("./helpers");
 const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 const path = require("path");
@@ -77,10 +78,14 @@ test("DIAG: console + bootstrap + ouverture PDF", async () => {
     }
   });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
 
   await page.waitForTimeout(35000);
 

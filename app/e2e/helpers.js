@@ -166,8 +166,9 @@ async function dispatchTextAnnotationContextMenu(page, options = {}) {
 /**
  * `app.evaluate` (processus main Electron). Playwright + Electron ≥27 peut invalider
  * le contexte CDP main avec « Execution context was destroyed » *sans* navigation
- * renderer (même famille que TKT-FLK-E2E-002 / menu Langue).
- * On ne retente que cette erreur — pas un retry aveugle.
+ * renderer (TKT-FLK-E2E-004 — menu Langue, pdf:open-from-menu, app:set-language, …).
+ * On ne retente que cette erreur — pas un retry aveugle. Préférer ce wrapper à tout
+ * `app.evaluate` brut dans les specs.
  *
  * @template T
  * @param {import("@playwright/test").ElectronApplication} app

@@ -1,4 +1,5 @@
 const { test, expect, _electron: electron } = require("./editra-test");
+const { evaluateInElectronMain } = require("./helpers");
 const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 
@@ -39,7 +40,7 @@ test("toolbar HTML: masquée hors plein écran, F10/F11 via main", async () => {
   await expect(toolbar).toHaveClass(/hidden/);
   expect(await getComputedDisplay(page, "#appToolbar")).toBe("none");
 
-  await app.evaluate(({ BrowserWindow }) => {
+  await evaluateInElectronMain(app, ({ BrowserWindow }) => {
     const w = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
     if (!w) throw new Error("BrowserWindow introuvable");
     w.setFullScreen(true);
@@ -81,7 +82,7 @@ test("toolbar HTML: masquée hors plein écran, F10/F11 via main", async () => {
   );
   expect(await getComputedDisplay(page, "#appToolbar")).not.toBe("none");
 
-  await app.evaluate(({ BrowserWindow }) => {
+  await evaluateInElectronMain(app, ({ BrowserWindow }) => {
     const w = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
     w?.setFullScreen(false);
     if (w) w.webContents.send("window:fullscreen-changed", w.isFullScreen());

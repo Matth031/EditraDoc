@@ -9,7 +9,7 @@ const electronPath = require("electron");
 const path = require("path");
 const fs = require("fs");
 const e2eCi = require("./electron-ci-env");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 function getRepoPdfFixture() {
   const p = path.resolve(process.cwd(), "..", "tests", "formulaire_test.pdf");
@@ -70,10 +70,14 @@ async function openPdfFromMenu(app, page) {
     }
   });
   const pdfPath = getRepoPdfFixture();
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await expect(page.locator("#pagesContainer .pdf-page").first()).toBeVisible({ timeout: 30000 });
 }
@@ -143,14 +147,12 @@ test("05-Dev: localStorage editify:lang=pt appliqué au rechargement (loadPrefer
  * Radios Options → Langue : la langue active doit être cochée (menu natif),
  * y compris après changement et après reload via editify:lang.
  *
- * Lecture via `app.evaluate` (processus main Electron). Playwright + Electron ≥27
- * peut invalider le contexte CDP main avec « Execution context was destroyed »
- * *sans* navigation renderer (flake connu, cf. electron-playwright-helpers).
- * Ici on relit jusqu'à stabilité du menu — pas un masquage aveugle : le produit
- * n'appelle pas window.reload() sur setLanguage (seulement rebuild Menu + IPC).
+ * Lecture via `evaluateInElectronMain` (TKT-FLK-E2E-004). On relit aussi jusqu'à
+ * stabilité du menu — pas un masquage aveugle : le produit n'appelle pas
+ * window.reload() sur setLanguage (seulement rebuild Menu + IPC).
  */
 async function readNativeLanguageRadios(app) {
-  return app.evaluate(({ Menu }) => {
+  return evaluateInElectronMain(app, ({ Menu }) => {
     const root = Menu.getApplicationMenu();
     if (!root?.items?.length) return null;
     /** @param {Electron.MenuItem[]} items */
@@ -259,7 +261,7 @@ test("05-Dev: menu Langue — radio coche la langue active (changement + persist
 
 test("05-Dev: IPC app:set-language met à jour documentElement.lang (alignement BCP 47)", async () => {
   const { app, page } = await launchAppWithPdfFixture();
-  await app.evaluate(({ BrowserWindow }) => {
+  await evaluateInElectronMain(app, ({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0];
     win?.webContents?.send?.("app:set-language", "en");
   });

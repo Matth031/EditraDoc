@@ -12,7 +12,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { execFileSync } = require("child_process");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 function runPythonInline(script, scriptArgs = []) {
   const candidates =
@@ -120,10 +120,14 @@ async function clearSessionStorage(page) {
 }
 
 async function openPdfFromMenu(app, page, pdfPath) {
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
 }
 
 test("S6 undo toast : restaure onglet fermé et pdf:read-bytes OK", async () => {

@@ -3,7 +3,7 @@ const electronPath = require("electron");
 const path = require("path");
 const fs = require("fs");
 const e2eCi = require("./electron-ci-env");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 const {
   countBufferOccurrences,
   assertPdfContainsText,
@@ -72,10 +72,14 @@ test("export PDF : image raptor.png embarquée puis fichier supprimé", async ()
       /* intentional: clear storage in e2e setup best-effort */
     }
   });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfFixture);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfFixture
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -102,10 +106,14 @@ test("export PDF : image raptor.png embarquée puis fichier supprimé", async ()
       /* intentional: clear storage in e2e setup best-effort */
     }
   });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, outPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    outPdf
+  );
   const raptorTab = page.locator("#tabs .tab", { hasText: "test_raptor.pdf" });
   await expect(raptorTab).toHaveCount(1, { timeout: 30000 });
   await raptorTab.click();
@@ -148,10 +156,14 @@ test("export PDF : image puis écrasement du fichier source (même chemin)", asy
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -204,10 +216,14 @@ test("export PDF : texte en cours d’édition (sans blur) est inclus dans le fi
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfFixture);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfFixture
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -270,10 +286,14 @@ test("export PDF : texte saisi puis écrasement du fichier source (même chemin)
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -331,10 +351,14 @@ test("export PDF : texte multiligne formaté puis écrasement conserve lignes et
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -388,10 +412,14 @@ test("export PDF : soft-wrap visuel figé en <br> (2 lignes équilibrées)", asy
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -477,10 +505,14 @@ test("export PDF : 2 lignes explicites (Enter) ne coupent pas les mots", async (
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
@@ -546,10 +578,14 @@ test("export PDF : texte page 1 et page 4 visibles après enregistrement (page a
     })
     .toMatchObject({ ok: true });
 
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, workPdf);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    workPdf
+  );
 
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);

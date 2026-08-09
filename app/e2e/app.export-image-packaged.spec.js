@@ -6,7 +6,7 @@ const { test, expect, _electron: electron } = require("./editra-test");
 const path = require("path");
 const fs = require("fs");
 const e2eCi = require("./electron-ci-env");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 const { assertPdfHasEmbeddedImageXObjects } = require("./export-image-assertions");
 
 const appDir = process.cwd();
@@ -73,10 +73,14 @@ test("packagé : service Python embarqué + export PDF avec image", async () => 
       }
     });
 
-    await app.evaluate(({ BrowserWindow }, p) => {
-      const win = BrowserWindow.getAllWindows()[0];
-      win?.webContents?.send?.("pdf:open-from-menu", p);
-    }, pdfFixture);
+    await evaluateInElectronMain(
+      app,
+      ({ BrowserWindow }, p) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        win?.webContents?.send?.("pdf:open-from-menu", p);
+      },
+      pdfFixture
+    );
 
     await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 60000 });
     await waitForPdfPagesRendered(page);

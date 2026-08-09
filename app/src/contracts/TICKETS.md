@@ -24,28 +24,25 @@ Mirror local aussi dans `docs/06-Test-Matrix.md` (hors dépôt git).
 | **Contenu ticket** | scope, niveaux observés, `messageHash` (pas de PII / pas de textHtml), fréquence sessions |
 | **Hors scope** | Panneau UI Santé (E5) |
 
-## TKT-FLK-E2E-002 — `app.evaluate` menu Langue (contexte CDP main détruit)
+## TKT-FLK-E2E-004 — `app.evaluate` / CDP processus main détruit (pattern unique)
 
 | Champ | Valeur |
 |-------|--------|
-| **Statut** | **Clos** (2026-07-30) — CI Linux/xvfb verte sur `ac5fe9c` (run [30498539763](https://github.com/Matth031/EditraDoc/actions/runs/30498539763), e2e success) |
-| **Symptôme** | `electronApplication.evaluate: Execution context was destroyed, most likely because of a navigation` dans `waitForNativeLanguageRadios` / ancien `getNativeLanguageRadioChecked` |
-| **Repro** | Windows isolé : **4/8** avant correctif (échec à l’assert après `setLanguage("es")`). xvfb Docker indisponible localement (daemon off) ; CI Linux `cd9523a` échoue sur ce spec |
-| **Cause produit** | **Pas** de `window.reload()` sur changement de langue. Chemin : `setLanguage` → `notifyUiLanguage` → `createMenu`/`Menu.setApplicationMenu` + `warmSpellcheckDictionariesBackground`. Le seul reload du scénario est le `page.reload()` explicite (persistance `editify:lang`) |
-| **Cause harness** | Flake connu Playwright + Electron ≥27 : invalidation du contexte CDP du **processus main** pendant `app.evaluate`, pas une navigation renderer. Aggravé si on poll le Menu pendant/juste après `createMenu` sans attendre l’IPC |
-| **Correctif** | (1) `setLanguage` **await** `notifyUiLanguage` ; (2) E2E `setLanguage` async ; (3) `waitForNativeLanguageRadios` attend l’état menu et ne retry le `evaluate` que sur « Execution context was destroyed » ; (4) après reload, resync `setLanguage("en")` pour sérialiser `createMenu` |
-| **Ne pas** | Retry générique sur toute erreur `evaluate` ; documenter comme « navigation produit » |
+| **Statut** | Ouvert (2026-08-09) — consolidation 002/003 + nouveau point `app:set-language` |
+| **Symptôme** | `electronApplication.evaluate: Execution context was destroyed, most likely because of a navigation` sur des `app.evaluate` du **processus main**, **sans** navigation renderer produit |
+| **Points d’appel déjà vus** | (1) lecture Menu Langue après `setLanguage` / `createMenu` ; (2) `webContents.send("pdf:open-from-menu")` juste après launch ; (3) `webContents.send("app:set-language")` juste après launch (`app.05-dev-regression` CI macOS `4064500`) |
+| **Cause** | **Une seule** : flake Playwright + Electron ≥27 — invalidation du contexte CDP **main**. Pas de cause produit distincte par point d’appel. Exposé surtout sous CI macOS / cold-start rapide |
+| **Correctif harness** | `helpers.evaluateInElectronMain` (retry **uniquement** sur « Execution context was destroyed ») ; `openPdfFromMenu` attend `maniPdfApi` avant send ; **tous** les `app.evaluate` des specs e2e passent par le wrapper |
+| **Ne pas** | Retry générique sur toute erreur `evaluate` ; traiter chaque site comme un bug produit / « navigation » |
+| **Historique** | **TKT-FLK-E2E-002** (menu Langue, clos 2026-07-30 sur Linux) et **TKT-FLK-E2E-003** (pdf:open-from-menu) **fusionnés ici** — même root-cause, sites d’appel différents |
 | **Miroir** | `docs/06-Test-Matrix.md` (hors dépôt) si maintenu localement |
 
-## TKT-FLK-E2E-003 — `app.evaluate` send `pdf:open-from-menu` (contexte CDP main)
+### TKT-FLK-E2E-002 / 003 — redirections
 
-| Champ | Valeur |
-|-------|--------|
-| **Statut** | Ouvert (2026-07-31) — CI macOS après partage Python (~15,9 min) |
-| **Symptôme** | `electronApplication.evaluate: Execution context was destroyed` dans `launchWithPdf` (`app.page-rotate` AC-ROT-03) et `app.session-boot` (rejet 50 Mo) |
-| **Repro** | Windows isolé sans attach : **0/6** (marge cold-start). CI macOS suite accélérée : 2 échecs / run. |
-| **Cause** | Même famille CDP main qu’E2E-002 ; point d’appel **différent** (`send pdf:open-from-menu` juste après `firstWindow`), exposé quand le cold-start Python (~32 s) ne sérialise plus les launches |
-| **Correctif** | `helpers.evaluateInElectronMain` (retry ciblé « destroyed ») + `openPdfFromMenu` attend `maniPdfApi` avant send ; specs branchées dessus |
-| **Ne pas** | Retry générique ; confondre avec navigation renderer |
+| Ancien | Statut |
+|--------|--------|
+| TKT-FLK-E2E-002 | **Fusionné** → TKT-FLK-E2E-004 (correctif menu Langue conservé ; ticket dédié obsolète) |
+| TKT-FLK-E2E-003 | **Fusionné** → TKT-FLK-E2E-004 (`evaluateInElectronMain` + `openPdfFromMenu`) |
 
 ---
+

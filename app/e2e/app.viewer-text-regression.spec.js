@@ -6,7 +6,7 @@ const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 const path = require("path");
 const fs = require("fs");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 const pdfFixture = path.resolve(process.cwd(), "..", "tests", "formulaire_test.pdf");
 
@@ -34,10 +34,14 @@ async function launchWithPdf() {
       /* intentional: clear storage in e2e setup best-effort */
     }
   });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfFixture);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfFixture
+  );
   await waitForPdfPagesRendered(page);
   return { app, page };
 }

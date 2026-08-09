@@ -6,7 +6,7 @@ const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 const path = require("path");
 const fs = require("fs");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 function getRepoPdfFixture() {
   const p = path.resolve(process.cwd(), "..", "tests", "formulaire_test.pdf");
@@ -42,10 +42,14 @@ async function openPdfFromMenu(app, page) {
     }
   });
   const pdfPath = getRepoPdfFixture();
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
   await expect(page.locator("#pagesContainer .pdf-page").first()).toBeVisible({ timeout: 30000 });
   await waitForPdfPagesRendered(page);
 }

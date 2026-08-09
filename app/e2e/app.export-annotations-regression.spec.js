@@ -6,7 +6,7 @@ const electronPath = require("electron");
 const path = require("path");
 const fs = require("fs");
 const e2eCi = require("./electron-ci-env");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 const {
   assertPdfContainsText,
   assertPdfHasEmbeddedImageXObjects,
@@ -44,10 +44,14 @@ async function launchWithPdf() {
       message: "Service Python requis pour l’export PDF."
     })
     .toMatchObject({ ok: true });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfFixture);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfFixture
+  );
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await waitForPdfPagesRendered(page);
   return { app, page };

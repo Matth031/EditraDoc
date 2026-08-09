@@ -8,7 +8,7 @@ const electronPath = require("electron");
 const path = require("path");
 const fs = require("fs");
 const e2eCi = require("./electron-ci-env");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 const appDir = process.cwd();
 const repoRoot = path.resolve(appDir, "..");
@@ -101,10 +101,14 @@ async function launchWithPdf(opts = {}) {
       timeout: 60000
     })
     .toMatchObject({ ok: true });
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfFixture);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfFixture
+  );
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 60000 });
   await waitForPdfPagesRendered(page);
   return { app, page };

@@ -5,7 +5,7 @@
 const { test, expect, _electron: electron } = require("./editra-test");
 const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
-const { dispatchTextAnnotationContextMenu } = require("./helpers");
+const { dispatchTextAnnotationContextMenu, evaluateInElectronMain } = require("./helpers");
 const path = require("path");
 const fs = require("fs");
 
@@ -45,10 +45,14 @@ async function openPdfFromMenu(app, page) {
     }
   });
   const pdfPath = getRepoPdfFixture();
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
   await expect(page.locator("#tabs .tab")).toHaveCount(1, { timeout: 30000 });
   await expect(page.locator("#pagesContainer .pdf-page").first()).toBeVisible({ timeout: 30000 });
   await expect(page.locator("#annotationLayer")).toHaveCount(1, { timeout: 30000 });

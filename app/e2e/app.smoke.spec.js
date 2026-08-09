@@ -3,7 +3,7 @@ const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 const path = require("path");
 const fs = require("fs");
-const { waitForPdfPagesRendered } = require("./helpers");
+const { waitForPdfPagesRendered, evaluateInElectronMain } = require("./helpers");
 
 function getRepoPdfFixture() {
   // PDF fourni par le repo (USER).
@@ -44,10 +44,14 @@ async function openPdfFromUi(app, page) {
   });
   // Ouverture via menu natif: simule l'action File > Open PDF.
   const pdfPath = getRepoPdfFixture();
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
 
   await expect(page.locator("#tabs .tab"))
     .toHaveCount(1, { timeout: 30000 })
@@ -174,7 +178,7 @@ test("load PDF, remove tab, add and edit text", async () => {
   expect(sc).toBeTruthy();
 
   // Basculer la langue via l'event main → renderer, puis vérifier la mise à jour.
-  await app.evaluate(({ BrowserWindow }) => {
+  await evaluateInElectronMain(app, ({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0];
     win?.webContents?.send?.("app:set-language", "en");
   });

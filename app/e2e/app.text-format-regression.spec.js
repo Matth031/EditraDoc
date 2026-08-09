@@ -4,6 +4,7 @@
  * Couleur : sélection partielle en édition, ou textColor sur tout le bloc si fenêtre seule.
  */
 const { test, expect, _electron: electron } = require("./editra-test");
+const { evaluateInElectronMain } = require("./helpers");
 const electronPath = require("electron");
 const e2eCi = require("./electron-ci-env");
 const path = require("path");
@@ -45,10 +46,14 @@ async function openPdf(app, page) {
     }
   });
   const pdfPath = getRepoPdfFixture();
-  await app.evaluate(({ BrowserWindow }, p) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents?.send?.("pdf:open-from-menu", p);
-  }, pdfPath);
+  await evaluateInElectronMain(
+    app,
+    ({ BrowserWindow }, p) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win?.webContents?.send?.("pdf:open-from-menu", p);
+    },
+    pdfPath
+  );
   await expect(page.locator("#annotationLayer")).toHaveCount(1, { timeout: 30000 });
 }
 
