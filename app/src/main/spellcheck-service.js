@@ -4,6 +4,7 @@
  */
 const nspell = require("nspell");
 const { log } = require("./logger");
+const { normalizePtPtForNspell } = require("../lib/spellcheck-pt-pt-normalize");
 
 /** @type {Map<string, Promise<import('nspell')|null>>} */
 const cache = new Map();
@@ -39,8 +40,9 @@ async function importDictionary(langKey) {
       return m.default;
     }
     if (langKey === "pt-PT") {
-      const m = await import("dictionary-pt-br");
-      return m.default;
+      const m = await import("dictionary-pt-pt");
+      // Format Natura/Minho : morphologie incompatible avec nspell tel quel.
+      return normalizePtPtForNspell(m.default);
     }
   } catch (e) {
     const msg = e && typeof e === "object" && "message" in e ? String(e.message) : String(e);

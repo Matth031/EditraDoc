@@ -106,8 +106,8 @@ test("warmLanguages: recharge apres invalidate", async () => {
   assert.equal(spellcheckService.isSpellLoaded("fr-FR"), true);
 });
 
-test("getSpell: en-US et es-ES importent les dictionnaires", async () => {
-  for (const lang of ["en-US", "es-ES"]) {
+test("getSpell: en-US, es-ES et pt-PT importent les dictionnaires", async () => {
+  for (const lang of ["en-US", "es-ES", "pt-PT"]) {
     spellcheckService.invalidateAll();
     const s = await spellcheckService.getSpell(lang);
     assert.ok(s, lang);
