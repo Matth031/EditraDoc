@@ -27,7 +27,7 @@
     "test:node": "node scripts/run-node-tests.mjs",
     "test:coverage": "node scripts/run-node-tests.mjs --coverage",
     "test:coverage:logic": "c8 --include \"src/lib/**/*.js\" node --test \"node-tests/session-log-store.test.js\"",
-    "test:audit": "npm audit --audit-level=high",
+    "test:audit": "node scripts/run-audit-gate.mjs",
     "e2e": "playwright test",
     "e2e:diag": "playwright test e2e/diag-pdf-open-console.spec.js",
     "test:perf-instrument": "playwright test e2e/perf.editing-measure.spec.js",

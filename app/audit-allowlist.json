@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "description": "GHSA/CVE déjà triés et trackés — la gate audit les ignore jusqu'à reviewBy (ISO date). Toute autre vulnérabilité high/critical fait échouer test:audit. Ne pas y ajouter de nouvelles entrées sans arbitrage Matt + ticket/chantier.",
+  "allowlist": []
+}
