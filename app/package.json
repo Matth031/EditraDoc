@@ -108,6 +108,27 @@
     "directories": {
       "buildResources": "build-resources"
     },
+    "extraFiles": [
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../NOTICE",
+        "to": "NOTICE"
+      },
+      {
+        "from": "../THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      },
+      {
+        "from": "../licenses",
+        "to": "licenses",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
     "win": {
       "icon": "build-resources/icon.ico",
       "target": [
@@ -129,6 +150,12 @@
           ]
         }
       ]
+    },
+    "appx": {
+      "identityName": "MindRampart.EditraDoc",
+      "publisherDisplayName": "MindRampart",
+      "applicationId": "EditraDoc",
+      "displayName": "EditraDoc"
     },
     "nsis": {
       "oneClick": false,

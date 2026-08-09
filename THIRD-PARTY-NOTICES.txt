@@ -152,8 +152,18 @@ here unless a redistribution obligation specifically requires otherwise.
 Graphics / brand assets
 ----------------------------------------------------------------------
 
-Application icons and images under app/public/ and app/build-resources/
-are not assigned third-party licenses in this file. Provenance that
-cannot be established automatically from the repository is left for the
-project owner to confirm (see project legal report). Do not invent
-third-party attributions for these files.
+The following assets are proprietary to Matthias DE FORNI / MindRampart
+(created internally). They are not third-party materials and are not
+relicensed under a third-party open-source license by this file:
+
+  app/public/logo.png
+  app/public/mindrampart-logo.png
+  app/public/editraDoc.ico
+  app/public/miniature_fond_blanc.png
+  app/public/miniature_no_bg.png
+  app/public/ouverture.png
+  app/build-resources/icon.ico
+  app/build-resources/icon.png
+
+Confirmation of authorship/ownership: direct declaration by the project
+author (not an automatic inference from the repository alone).
