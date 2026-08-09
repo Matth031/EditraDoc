@@ -360,7 +360,15 @@
     const read = await window.maniPdfApi.readPdfBytes(key);
     if (!read.ok) throw new Error(read.error || "Lecture PDF impossible.");
     const data = base64ToUint8Array(read.base64);
-    const loadingTask = pdfjs.getDocument({ data, disableFontFace: true });
+    const loadingTask = pdfjs.getDocument({
+      data,
+      disableFontFace: true,
+      // GHSA-hq66-cqwq-w95j / CVE-2026-16633 : couper le scripting PDF + eval
+      // (pdfjs-dist 5.6.205 — enableScripting opt-in côté AnnotationLayer ;
+      // isEvalSupported présent et défaut true via `!== false`).
+      enableScripting: false,
+      isEvalSupported: false
+    });
     const doc = await loadingTask.promise;
     pdfRenderCache.path = key;
     pdfRenderCache.base64 = read.base64;

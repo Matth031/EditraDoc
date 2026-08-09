@@ -24,7 +24,11 @@ describe("pdf.js viewport rotation (non-régression affichage /Rotate natif)", (
   it("rotation absolue 270 sur mediabox paysage → viewport portrait", async () => {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const data = new Uint8Array(fs.readFileSync(fixturePath));
-    const doc = await pdfjs.getDocument({ data }).promise;
+    const doc = await pdfjs.getDocument({
+      data,
+      enableScripting: false,
+      isEvalSupported: false
+    }).promise;
     const page = await doc.getPage(1);
     const intrinsic = page.rotate || 0;
     assert.equal(intrinsic, 270);
@@ -39,7 +43,11 @@ describe("pdf.js viewport rotation (non-régression affichage /Rotate natif)", (
   it("rotation absolue = intrinsic + delta utilisateur", async () => {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const data = new Uint8Array(fs.readFileSync(fixturePath));
-    const doc = await pdfjs.getDocument({ data }).promise;
+    const doc = await pdfjs.getDocument({
+      data,
+      enableScripting: false,
+      isEvalSupported: false
+    }).promise;
     const page = await doc.getPage(1);
     const intrinsic = page.rotate || 0;
     const userDelta = 90;
