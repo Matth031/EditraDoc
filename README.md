@@ -95,6 +95,11 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 - **Save as…** (`Ctrl+S`): exports a new PDF with **annotations and rotations** baked in (local Python service)
 - You may choose the **same path** as the open file to overwrite a previous version
 
+### Print
+
+- **Print…** (toolbar File menu / **Ctrl+P**): bakes annotations into a temporary PDF, then opens the **native OS print dialog**
+- Temp files stay under the OS temp directory (`editradoc-print/`), not next to the source PDF
+
 ### Convert (no cloud)
 
 - **HTML → PDF**: File > Convert > HTML to PDF (or File toolbar via **F10**) — PDF created **in the same folder** as the HTML, opened automatically; silent overwrite if `{name}.pdf` already exists
@@ -149,6 +154,11 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 
 - **Enregistrer sous…** (`Ctrl+S`) : export avec annotations et rotations intégrées
 - Même chemin que le fichier ouvert possible pour **écraser** une version précédente
+
+### Imprimer
+
+- **Imprimer…** (menu Fichier / **Ctrl+P**) : intègre les annotations dans un PDF temporaire, puis ouvre le **dialogue d’impression natif** du système
+- Fichiers temporaires sous le répertoire temp OS (`editradoc-print/`), pas à côté du PDF source
 
 ### Convertir (sans cloud)
 
@@ -255,11 +265,11 @@ For technical details, security, tests, and architecture, see the developer sect
 
 **Audience:** users and teams who need to work on PDFs **locally**, with **auditable** code and an integrated toolchain (viewing, annotations, batch operations via job queue).
 
-**Specification:** consolidated requirements live in `docs/00-Cahier_des_charges_V5.md` (replaces former V01–V04 specs). Complementary docs: `01-Analyse.md`, `02-Architecture.md`, `03-Product.md`, `04-Scrum.md`, `05-Dev.md`, `06-Test-Matrix.md`.
+**Published docs in this repository:** Architecture Decision Records under `docs/adr/` (sandbox, release tags / `latest.json`, print temp lifecycle, etc.). Tickets / work notes: `app/src/contracts/TICKETS.md`. (Broader product-spec markdown files are not part of the published tree.)
 
 ---
 
-**Français —** **EditraDoc** est un outil PDF **orienté confidentialité** : fichiers sur le disque, rendu Electron, processus locaux. Beaucoup de services en ligne exigent l’**envoi** des PDF — incompatible avec certaines politiques. **Public :** utilisateurs et équipes en **local**, code **auditable**. **Cahier des charges maître :** `docs/00-Cahier_des_charges_V5.md` (remplace V01–V04).
+**Français —** **EditraDoc** est un outil PDF **orienté confidentialité** : fichiers sur le disque, rendu Electron, processus locaux. Beaucoup de services en ligne exigent l’**envoi** des PDF — incompatible avec certaines politiques. **Public :** utilisateurs et équipes en **local**, code **auditable**. **Docs publiées :** `docs/adr/` ; tickets : `app/src/contracts/TICKETS.md`.
 
 ---
 
@@ -289,6 +299,7 @@ This reduces data exposure and simplifies use in constrained environments.
 - **HTML → PDF** (local, Electron `printToPDF`): File > Convert; co-located output; silent overwrite; warnings for missing assets / blocked remote resources
 - **Image(s) → PDF** (ReportLab, one page per image)
 - **Save:** PDF export with annotations, embedded images, and **page rotations** (`/Rotate`); atomic overwrite
+- **Print:** native OS print dialog after baking annotations to a temp PDF (`Ctrl+P` / File toolbar)
 - **Job queue** with tracking, session log, session persistence
 - **Spell checker** (nspell + dictionaries)
 - **i18n:** French, English, Spanish, Portuguese
@@ -297,7 +308,7 @@ This reduces data exposure and simplifies use in constrained environments.
 
 ---
 
-**Français —** Visualisation multi-onglets, annotations texte/formes/images, **rotation de page**, undo/redo dont **formatage texte** (couleur partielle, undo séquentiel, marge virtuelle), découpe par groupes, fusion/division, HTML→PDF, image→PDF, enregistrement WYSIWYG, file de jobs, correcteur, i18n FR/EN/ES/PT. **Non livré en UI :** dessin libre, alignement texte, conversion Office, compression/mot de passe (API seule).
+**Français —** Visualisation multi-onglets, annotations texte/formes/images, **rotation de page**, undo/redo dont **formatage texte** (couleur partielle, undo séquentiel, marge virtuelle), découpe par groupes, fusion/division, HTML→PDF, image→PDF, enregistrement WYSIWYG, **impression** (dialogue OS natif), file de jobs, correcteur, i18n FR/EN/ES/PT. **Non livré en UI :** dessin libre, alignement texte, conversion Office, compression/mot de passe (API seule).
 
 ---
 
@@ -309,7 +320,7 @@ This reduces data exposure and simplifies use in constrained environments.
 | **Source-available** | Proprietary EditraDoc code under PolyForm Perimeter 1.0.1; third-party components keep their own licenses — see License section |
 | **Multilingual** | Four UI languages in `renderer-i18n-data.js` |
 | **Spell check** | nspell + `dictionary-*`; analysis in Electron main process |
-| **Automated tests** | Python unittest, Node (`node:test` + c8), ESLint/Prettier, Playwright E2E (annotations, export, HTML/image, page rotation, **text formatting regression**), spell smoke, packaged Windows export regression |
+| **Automated tests** | Python unittest, Node (`node:test` + c8), ESLint/Prettier, Playwright E2E (annotations, export, HTML/image, page rotation, **print bake**, **text formatting regression**, …), spell smoke, packaged Windows export regression |
 | **Electron + Python** | UI/IPC in Node/Electron; PDF ops in `pdf_service.py` (pypdf, reportlab); **HTML→PDF** in `html-to-pdf.js` (no Python) |
 
 ---
@@ -322,21 +333,22 @@ This reduces data exposure and simplifies use in constrained environments.
 
 | Layer | Technologies |
 |-------|----------------|
-| **App shell** | Electron 41 (`app/package.json`, `main`: `src/main/main.js`) |
-| **Secure bridge** | `preload.js` → `window.maniPdfApi` |
-| **Renderer** | Vanilla HTML/CSS/JS; **pdf.js** via `pdfjs-dist`, `pdfjs-bridge.mjs` |
-| **PDF service** | Python 3, **pypdf**, **reportlab**; HTTP server **127.0.0.1:8765**; Windows package embeds **python-runtime** (`bundle-python/win`) |
+| **App shell** | Electron **41.x** (`app/package.json`; main entry `src/main/main.js`) — kept current on critical CVEs within the 41 line |
+| **Secure bridge** | `preload.js` → `window.maniPdfApi` (context isolation; no Node in the renderer) |
+| **Renderer** | Vanilla HTML/CSS/JS; **pdf.js** via `pdfjs-dist` **6.x** (`pdfjs-bridge.mjs`) |
+| **PDF service** | Python 3, **pypdf**, **reportlab**; HTTP server **127.0.0.1:8765**; **Windows** package embeds **python-runtime** (`bundle-python/win`) |
 | **HTML → PDF** | Electron **printToPDF** (`html-to-pdf.js`), IPC `convert:html-to-pdf` |
 | **Page rotation** | pdf.js re-render + `pageRotationsByPage`; export `/Rotate` via `pdf_ops.apply_annotations` |
 | **Image → PDF** | ReportLab (`pdf_ops.images_to_pdf`), IPC `convert:images-to-pdf` |
+| **Print** | Bake annotations to temp PDF under `editradoc-print/`, then native OS print dialog (`renderer-pdf-print.js`) |
 | **Text formatting** | `renderer-text-html.js`, `renderer-text-ctx.js`, `mani-color-picker.js` |
-| **Spell check** | nspell + dictionary-fr/en/es/pt-br |
+| **Spell check** | nspell + dictionary-fr / dictionary-en / dictionary-es / **dictionary-pt-pt** |
 | **Quality** | ESLint 10, Prettier 3, c8, Playwright |
-| **Packaging** | electron-builder (Windows NSIS, Linux AppImage, macOS dmg) |
+| **Packaging** | electron-builder: **Windows NSIS** is the supported end-user deliverable. macOS `dmg` / Linux `AppImage` targets exist in config and CI can build/test macOS **unsigned** (`--dir`); **no** embedded Python on macOS/Linux and **no** Apple code signing — not a complete consumer install story yet |
 
 ---
 
-**Français —** Electron 41, preload sécurisé, renderer vanilla + pdf.js, service Python local, conversion HTML sans Python, rotation page + export `/Rotate`, formatage texte (`renderer-text-*`, nuancier), nspell, ESLint/Prettier/c8/Playwright, electron-builder.
+**Français —** Electron **41.x** (maintenu sur CVE critiques), preload isolé, renderer vanilla + pdf.js **6.x**, service Python local (runtime embarqué **Windows**), conversion HTML sans Python, rotation `/Rotate`, **impression** native, formatage texte, nspell (dicos FR/EN/ES/**pt-PT**), ESLint/Prettier/c8/Playwright. Packaging : **NSIS Windows** = livrable complet ; macOS/Linux = cibles builder / CI, pas encore un installateur utilisateur final (pas de Python embarqué ni signature Apple).
 
 ---
 
@@ -345,7 +357,7 @@ This reduces data exposure and simplifies use in constrained environments.
 ```text
 EditraDoc/
 ├── .github/workflows/     # CI + Windows release (EditraDoc-Setup.exe)
-├── docs/                    # Project docs (master spec: 00-Cahier_des_charges_V5.md)
+├── docs/adr/                # Published ADRs (only docs/ path committed; see .gitignore)
 ├── public/                  # Static assets (e.g. logo)
 ├── tests/                   # Test fixtures (e.g. E2E PDFs)
 ├── package.json             # Root scripts delegate to app/
@@ -354,21 +366,22 @@ EditraDoc/
     ├── e2e/                 # Playwright (+ fixtures in e2e/fixtures/html/)
     ├── node-tests/          # Node tests (main/lib, path-guard, html-to-pdf, rotation math)
     ├── python/              # HTTP service, pdf_ops, unittest
-    ├── scripts/             # verify-05-dev-assets, bundle-python-embed-win, …
+    ├── scripts/             # verify-05-dev-assets, bundle-python-embed-win, audit gate, …
     ├── src/
-    │   ├── main/            # Electron main (IPC, jobs, spellcheck, html-to-pdf)
-    │   ├── lib/             # session-log-store, page-rotate-math, …
-    │   └── renderer/        # UI, viewer, i18n, annotations, conversion
+    │   ├── main/            # Electron main (IPC, jobs, spellcheck, html-to-pdf, print)
+    │   ├── lib/             # Shared libs (sanitize-html, page-rotate-math, …)
+    │   ├── contracts/       # Typed contracts + TICKETS.md
+    │   └── renderer/        # UI, viewer, i18n, annotations, conversion, print
     ├── package.json
     ├── playwright.config.js
     └── eslint.config.mjs
 ```
 
-Detailed developer reference: `docs/05-Dev.md`.
+Start with `docs/adr/README.md` and `app/src/contracts/TICKETS.md`.
 
 ---
 
-**Français —** Arborescence ci-dessus ; spécification maître `docs/00-Cahier_des_charges_V5.md` ; détails dev dans `docs/05-Dev.md`.
+**Français —** Arborescence ci-dessus ; docs publiées = `docs/adr/` ; tickets = `app/src/contracts/TICKETS.md`.
 
 ---
 
@@ -396,7 +409,9 @@ Commands in `app/package.json`:
 | `npm run lint` | ESLint |
 | `npm run test:node` | Node tests (`scripts/run-node-tests.mjs`, cross-plateforme) |
 | `npm run test:coverage` | c8 with thresholds in `package.json` |
-| `npm run test:audit` | `npm audit --audit-level=high` |
+| `npm run test:audit` | Allowlist-aware audit gate (`scripts/run-audit-gate.mjs`): fails on **new** high/critical advisories; tracked entries may be listed in `audit-allowlist.json` with ticket + `reviewBy` |
+| `npm run test:licenses` | Third-party / PolyForm notices check (warn by default; `--strict` / `EDITRADOC_LICENSE_CHECK=error`) |
+| `npm run test:licenses:packaged` | Same checks against `dist/win-unpacked` (needs a Windows build) |
 | `npm test` | Python unittest (`python/tests`) |
 | `npm run test:spell` | Spell-check smoke |
 | `npm run test:html-convert` | HTML→PDF headless (`run-html-to-pdf-convert.cjs`) |
@@ -411,7 +426,7 @@ From repo root: `npm run test` and `npm run e2e` delegate to `app/` via `npm --p
 
 ---
 
-**Français —** Chaîne qualité : verify-assets, Prettier, ESLint, tests Node (c8), audit npm, unittest Python, smoke orthographe, E2E Playwright (dont **`app.text-format-regression.spec.js`** pour couleur partielle, undo séquentiel, marge virtuelle). `npm run test:all` = chaîne complète. Racine du dépôt : scripts relais vers `app/`.
+**Français —** Chaîne qualité : verify-assets, Prettier, ESLint, tests Node (c8), **gate audit** (allowlist), **vérif. licences** (`test:licenses` / packagé), unittest Python, smoke orthographe, E2E Playwright (dont **`app.text-format-regression.spec.js`**, impression, export, rotation…). `npm run test:all` = chaîne complète. Racine du dépôt : scripts relais vers `app/`.
 
 ---
 
@@ -420,13 +435,19 @@ From repo root: `npm run test` and `npm run e2e` delegate to `app/` via `npm --p
 - **Local processing:** native file dialogs; PDF ops on **127.0.0.1** only (`pdf_service.py`)
 - **No mandatory network** for core PDF flow; external URLs (e.g. About links) use `shell.openExternal` with **http/https only**
 - **Auditable code** — no absolute security guarantee
-- **HTML sanitization:** `sanitizeTextHtml` in `renderer-text-html.js` (not a maximal DOMPurify-level sanitizer — see code comments)
-- **Validation:** `validateJobPayload` (main); path validation (Python `/validate`, `path-guard.js` for HTML/PDF)
+- **Main window isolation:** Electron `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`; preload exposes only `window.maniPdfApi`
+- **Python service auth:** every POST route requires a process token (health check excepted)
+- **PDF open validation:** fail-closed — opening is refused if the local Python validation service is unavailable
+- **HTML sanitization:** `sanitize-html.js` uses **DOMPurify** with a strict whitelist for annotation HTML (paste interception before DOM insert)
+- **CSP:** Content-Security-Policy in `index.html` (including a tightened `connect-src` that does not allow loopback in the renderer)
+- **Path co-location:** export / convert outputs must stay in the same directory as the source file (`path-guard`)
+- **Print temps:** baked print files are confined under OS temp `editradoc-print/`
+- **Session save size cap:** oversized session JSON is rejected explicitly (no silent truncation)
 - **HTML conversion:** isolated Electron window (`sandbox`), blocks non-`file://` requests, 15 s load timeout
 
 ---
 
-**Français —** Traitement local sur `127.0.0.1`, pas de réseau imposé pour le cœur métier, code auditable, sanitization HTML partielle, validation des jobs et chemins, conversion HTML en fenêtre isolée (sandbox, blocage hors `file://`, timeout 15 s).
+**Français —** Traitement local sur `127.0.0.1`, pas de réseau imposé pour le cœur métier, code auditable. Fenêtre principale **sandboxée** + isolation de contexte ; service Python avec **token** sur les POST ; validation d’ouverture PDF **fail-closed** ; sanitization HTML annotations via **DOMPurify** + whitelist ; CSP resserrée ; sorties PDF co-localisées ; temps d’impression sous `editradoc-print/` ; plafond de taille session ; conversion HTML en fenêtre isolée.
 
 ---
 
@@ -448,11 +469,11 @@ From repo root: `npm run test` and `npm run e2e` delegate to `app/` via `npm --p
 - Full **desktop app** design (UI, IPC, auxiliary service, job queue, persistence)
 - **Structure:** renderer / main / Python separation, multi-level tests, documented script order (`verify-05-dev-assets.mjs`)
 - **i18n** and **spell check** as first-class product requirements
-- **Security awareness:** CSP in `index.html`, job validation, partial HTML sanitization, restricted external URL schemes
+- **Security awareness:** CSP in `index.html`, job validation, **DOMPurify** annotation sanitization, sandboxed main window, Python POST token, fail-closed PDF open, path co-location, print-temp and session-size guards
 
 ---
 
-**Français —** Application de bureau complète, architecture modulaire testée, i18n et orthographe intégrés, sensibilité sécurité (CSP, validation, sanitization partielle).
+**Français —** Application de bureau complète, architecture modulaire testée, i18n et orthographe intégrés, sensibilité sécurité (CSP, sandbox, token Python, DOMPurify, fail-closed, gardes chemins / impression / session).
 
 ---
 
@@ -547,12 +568,12 @@ Other platforms (`npm run dist`) currently rely on **system Python**; only **Win
 
 - Run `npm run test:all` in `app/` before proposing a merge
 - Do not commit secrets; follow ESLint/Prettier conventions
-- Changes to `index.html` script order or i18n keys must stay aligned with `verify-05-dev-assets.mjs` and `docs/05-Dev.md`
-- Product requirements: update `docs/00-Cahier_des_charges_V5.md` when scope changes
+- Changes to `index.html` script order or i18n keys must stay aligned with `verify-05-dev-assets.mjs`
+- Significant architecture or security choices: document via ADR under `docs/adr/` when appropriate
 
 ---
 
-**Français —** Avant fusion : `npm run test:all` dans `app/`. Pas de secrets en commit. Aligner `index.html` / i18n avec `verify-05-dev-assets.mjs` et `05-Dev.md`. Évolutions de périmètre : mettre à jour `00-Cahier_des_charges_V5.md`.
+**Français —** Avant fusion : `npm run test:all` dans `app/`. Pas de secrets en commit. Aligner `index.html` / i18n avec `verify-05-dev-assets.mjs`. Décisions d’architecture / sécurité notables : ADR dans `docs/adr/` si pertinent.
 
 ---
 
