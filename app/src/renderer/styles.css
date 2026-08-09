@@ -273,6 +273,13 @@ body {
   text-decoration: none;
 }
 
+.about-license-notice {
+  margin: 0.65rem 0 0;
+  font-size: 0.85em;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+
 .about-body a:hover {
   text-decoration: underline;
 }

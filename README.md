@@ -306,7 +306,7 @@ This reduces data exposure and simplifies use in constrained environments.
 | Aspect | Description |
 |--------|-------------|
 | **Local-first** | PDF ops via local process and loopback HTTP `127.0.0.1:8765`; no SaaS backend in app scope |
-| **Open source in repo** | Versioned for review; **no `LICENSE` file at root** — see License section |
+| **Source-available** | Proprietary EditraDoc code under PolyForm Perimeter 1.0.1; third-party components keep their own licenses — see License section |
 | **Multilingual** | Four UI languages in `renderer-i18n-data.js` |
 | **Spell check** | nspell + `dictionary-*`; analysis in Electron main process |
 | **Automated tests** | Python unittest, Node (`node:test` + c8), ESLint/Prettier, Playwright E2E (annotations, export, HTML/image, page rotation, **text formatting regression**), spell smoke, packaged Windows export regression |
@@ -314,7 +314,7 @@ This reduces data exposure and simplifies use in constrained environments.
 
 ---
 
-**Français —** Local-first (`127.0.0.1:8765`), code ouvert (pas de `LICENSE` à la racine), 4 langues, orthographe nspell, tests Python/Node/Playwright (dont **régression formatage texte**), architecture Electron + Python + conversion HTML côté main.
+**Français —** Local-first (`127.0.0.1:8765`), code source public et auditable (PolyForm Perimeter 1.0.1 pour le code EditraDoc ; tiers sous leurs licences), 4 langues, orthographe nspell, tests Python/Node/Playwright (dont **régression formatage texte**), architecture Electron + Python + conversion HTML côté main.
 
 ---
 
@@ -556,10 +556,24 @@ Other platforms (`npm run dist`) currently rely on **system Python**; only **Win
 
 ---
 
-## License
+## License / Licence
 
-**No `LICENSE` file** was found at the repository root. Third-party dependencies retain their own licenses (electron-builder notices, Chromium/Electron in build artifacts). Add an explicit license before public distribution if needed.
+### English
 
----
+EditraDoc is **source-available** software: the repository is public and auditable.
 
-**Français —** **Aucun fichier `LICENSE`** à la racine. Les dépendances tierces conservent leurs licences. Ajouter une licence explicite est recommandé pour une publication publique.
+- **EditraDoc-owned code** (code for which EditraDoc / its author holds the rights) is distributed under the **PolyForm Perimeter License 1.0.1**. See `LICENSE` and the PolyForm `Required Notice` in `NOTICE`.
+- PolyForm Perimeter permits use, modification, and redistribution under its terms. It includes a restriction on using the software to develop or provide a competing product (see the Noncompete / Competition sections of `LICENSE`).
+- **PolyForm Perimeter is not presented here as an OSI “Open Source” license.**
+- **Third-party components** (dictionaries, DOMPurify, PDF.js, Electron/Chromium, embedded Python and its libraries, etc.) remain under **their respective licenses**. PolyForm does **not** relicense those components.
+- See `THIRD-PARTY-NOTICES.txt` and the `licenses/` directory for redistributed third-party notices and elected dual-license options.
+
+### Français
+
+EditraDoc est un logiciel au **code source public et auditable** (*source-available*).
+
+- Le **code propre à EditraDoc** (celui dont EditraDoc / son auteur détient les droits) est distribué sous la **PolyForm Perimeter License 1.0.1**. Voir `LICENSE` et la `Required Notice` PolyForm dans `NOTICE`.
+- PolyForm Perimeter autorise notamment l’usage, la modification et la redistribution selon ses conditions. Elle comporte notamment une restriction concernant l’utilisation visant à développer ou fournir un produit concurrent (sections Noncompete / Competition de `LICENSE`).
+- **PolyForm Perimeter n’est pas présentée ici comme une licence « Open Source » OSI.**
+- Les **composants tiers** (dictionnaires, DOMPurify, PDF.js, Electron/Chromium, Python embarqué et ses bibliothèques, etc.) restent sous **leurs licences respectives**. PolyForm **ne remplace pas** ces licences.
+- Voir `THIRD-PARTY-NOTICES.txt` et le répertoire `licenses/` pour les notices des composants redistribués et les options de double licence retenues.
