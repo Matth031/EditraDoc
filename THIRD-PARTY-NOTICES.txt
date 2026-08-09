@@ -1,0 +1,159 @@
+THIRD-PARTY NOTICES
+===================
+
+This file lists third-party components redistributed with EditraDoc binaries
+and the license elections made where a package offers alternative licenses.
+
+EditraDoc proprietary source code is distributed under the PolyForm Perimeter
+License 1.0.1 (see LICENSE and NOTICE at the repository root). That license
+does NOT replace or relicense any third-party component listed below.
+
+Third-party components retain their respective licenses. PolyForm Perimeter
+does not apply to those components.
+
+
+----------------------------------------------------------------------
+Node.js production dependencies (bundled in the application ASAR)
+----------------------------------------------------------------------
+
+dictionary-en 4.0.0
+  License: MIT AND BSD (as declared by the package)
+  Project: https://github.com/wooorm/dictionaries
+  Package notice: licenses/dictionary-en-NOTICE.txt
+  Notes: English Hunspell dictionaries derived from SCOWL / wordlist.
+         Retain the package notice for redistribution.
+
+dictionary-es 4.0.0
+  License alternatives declared: GPL-3.0 OR LGPL-3.0 OR MPL-1.1
+  License elected for EditraDoc redistribution: MPL-1.1
+  Project: https://github.com/wooorm/dictionaries
+  Package notice: licenses/dictionary-es-NOTICE.txt
+  Full MPL-1.1 text: licenses/MPL-1.1.txt
+  Notes: Affix/dictionary files remain separate (.aff / .dic); they are not
+         merged into a single inseparable blob by the EditraDoc build.
+
+dictionary-fr 3.0.0
+  License: MPL-2.0
+  Copyright / authors: Olivier R. / Grammalecte contributors (see package notice)
+  Project: https://github.com/wooorm/dictionaries (packaging);
+           https://grammalecte.net/ (dictionary upstream)
+  Package notice: licenses/dictionary-fr-NOTICE.txt
+  Full MPL-2.0 text: licenses/MPL-2.0.txt
+  Notes: Affix/dictionary files remain separate (.aff / .dic).
+
+dictionary-pt-pt 2.0.0
+  License alternatives declared: GPL-2.0 OR LGPL-2.1 OR MPL-1.1
+  License elected for EditraDoc redistribution: MPL-1.1
+  Copyright: José João de Almeida, Rui Vilela, Alberto Simões
+             Dep. Informática, Universidade do Minho, Portugal
+  Upstream: https://natura.di.uminho.pt/
+  Project packaging: https://github.com/wooorm/dictionaries
+  Package notice: licenses/dictionary-pt-pt-NOTICE.txt
+  Full MPL-1.1 text: licenses/MPL-1.1.txt
+  Notes: European Portuguese (pt-PT) Hunspell dictionary. Affix/dictionary
+         files remain separate. At runtime EditraDoc normalizes Minho
+         morphological annotations for the nspell engine; the redistributed
+         package files themselves are unchanged on disk.
+
+dompurify 3.4.12
+  License alternatives declared: MPL-2.0 OR Apache-2.0
+  License elected for EditraDoc redistribution: Apache-2.0
+  Copyright: Cure53 and contributors
+  Project: https://github.com/cure53/DOMPurify
+  Full Apache-2.0 text: licenses/Apache-2.0.txt
+  Notes: A minified copy is also vendored at
+         app/src/lib/vendor/dompurify.min.js (same dual license in its
+         header; Apache-2.0 elected).
+
+nspell 2.1.5
+  License: MIT
+  Project: https://github.com/wooorm/nspell
+  Notes: License text is shipped inside the npm package in node_modules.
+
+ajv 8.20.0
+  License: MIT
+  Project: https://github.com/ajv-validator/ajv
+  Notes: Used for JSON schema validation in the packaged app.
+
+jsdom 29.1.1
+  License: MIT
+  Project: https://github.com/jsdom/jsdom
+  Notes: Used for HTML sanitization support in the main/process path.
+         Transitive MIT/BSD dependencies accompany the package in
+         node_modules; their package LICENSE files travel with the ASAR.
+
+pdfjs-dist 5.6.205
+  License: Apache-2.0
+  Project: https://github.com/mozilla/pdf.js
+  Full Apache-2.0 text: licenses/Apache-2.0.txt
+
+
+----------------------------------------------------------------------
+Electron / Chromium (packaged application runtime)
+----------------------------------------------------------------------
+
+Electron (devDependency used by electron-builder to produce the Windows
+installer; the Electron/Chromium runtimes are redistributed in the final
+app directory, not as npm packages inside the ASAR).
+
+  Electron license file in packaged app: LICENSE.electron.txt
+  Chromium licenses in packaged app: LICENSES.chromium.html
+  Project: https://www.electronjs.org/
+  Notes: Do not remove these files from Windows (or future MSIX) packages.
+         Version embedded depends on the Electron version used at build
+         time (currently electron ^41.x in app/package.json).
+
+
+----------------------------------------------------------------------
+Embedded Python runtime (extraResources -> python-runtime)
+----------------------------------------------------------------------
+
+CPython embeddable package for Windows (see app/scripts/bundle-python-embed-win.ps1).
+
+  License file in packaged app: resources/python-runtime/LICENSE.txt
+  Project: https://www.python.org/
+  Notes: PSF / historical licenses as distributed by python.org. This file
+         must survive packaging and must not be overwritten by generic copy
+         scripts.
+
+Python libraries installed into the embeddable site-packages and
+redistributed with the runtime (versions as present in the local bundle
+when this notice was authored):
+
+  pypdf               6.14.2     BSD-3-Clause
+  reportlab           5.0.0      BSD (ReportLab Inc.)
+  pillow              12.3.0     MIT-CMU
+  jsonschema          4.26.0     MIT
+  jsonschema-specifications  2025.9.1  MIT
+  referencing         0.37.0     MIT
+  attrs               26.1.0     MIT
+  rpds-py             2026.6.3   MIT
+  packaging           26.2       Apache-2.0 OR BSD-2-Clause
+  typing_extensions   4.16.0     PSF-2.0
+  charset-normalizer  3.4.9      MIT
+
+  Tooling also present under site-packages in the embeddable tree
+  (pip, setuptools, wheel) retains MIT licenses as declared by those
+  packages; license texts are included in their respective dist-info
+  directories inside python-runtime.
+
+
+----------------------------------------------------------------------
+Development-only dependencies
+----------------------------------------------------------------------
+
+Packages used only for development, linting, testing, or building
+(e.g. Playwright, ESLint, Prettier, c8, TypeScript tooling) are not
+redistributed in the end-user installer and are intentionally omitted
+here unless a redistribution obligation specifically requires otherwise.
+
+
+----------------------------------------------------------------------
+Graphics / brand assets
+----------------------------------------------------------------------
+
+Application icons and images under app/public/ and app/build-resources/
+are not assigned third-party licenses in this file. Provenance that
+cannot be established automatically from the repository is left for the
+project owner to confirm (see project legal report). Do not invent
+third-party attributions for these files.
