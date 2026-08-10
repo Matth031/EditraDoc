@@ -67,16 +67,13 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 ### Open and browse
 
 - Open one or more PDFs (**tabs**), **recent files**
-- **Page-by-page** navigation (buttons, thumbnails, scroll)
+- **Page-by-page** navigation (buttons, thumbnails, scroll, page number in footer)
 - **Zoom** (wheel, buttons, fit-to-width)
-- Footer: page number and **orientation angle** (e.g. “Page 2 — 90°”)
 
 ### Annotate a PDF
 
 - **Rich text**: font, color, background, margins, bold/italic/underline via context menu
 - **Partial text color** on a selection (only the highlighted characters change; block color unchanged)
-- **Sequential undo** for formatting: Ctrl+Z reverses one change at a time (color → italic → bold, etc.)
-- **Virtual tail margin** while typing: extra space at the end of the line (proportional to font size) without persisting a character
 - **Shapes** (rectangle, ellipse, arrow, star, and more — 14 types)
 - **Images** (local files)
 - Move, resize, **object rotation** (context menu — distinct from **page rotation**)
@@ -86,23 +83,21 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 
 ### Page rotation
 
-- **↺ Rotate left** / **↻ Rotate right** buttons (±90° per click, **current page** only)
-- Cumulative with source PDF rotation; WYSIWYG export (`/Rotate` in saved file)
-- Blocked while **text editing** is active
+- **↺ Rotate left** / **↻ Rotate right** buttons (±90° per click, **current page** only), cumulative with source PDF rotation; WYSIWYG export — **except during text editing**
 
 ### Save
 
-- **Save as…** (`Ctrl+S`): exports a new PDF with **annotations and rotations** baked in (local Python service)
+- **Save as…** (`Ctrl+S`): exports a new PDF with **annotations and rotations** baked in
 - You may choose the **same path** as the open file to overwrite a previous version
 
 ### Print
 
 - **Print…** (toolbar File menu / **Ctrl+P**): bakes annotations into a temporary PDF, then opens the **native OS print dialog**
-- Temp files stay under the OS temp directory (`editradoc-print/`), not next to the source PDF
+- Temporary files are cleaned up automatically; nothing is written next to your source PDF
 
 ### Convert (no cloud)
 
-- **HTML → PDF**: File > Convert > HTML to PDF (or File toolbar via **F10**) — PDF created **in the same folder** as the HTML, opened automatically; silent overwrite if `{name}.pdf` already exists
+- **HTML → PDF**: File > Convert > HTML to PDF (or File toolbar via **F10**) — PDF created **in the same folder** as the HTML, opened automatically
 - **Image(s) → PDF**: PNG / JPG / JPEG — **one page per image**, same folder, auto-open
 
 ### PDF tools (built-in job queue)
@@ -114,13 +109,7 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 ### UI and comfort
 
 - **4 languages**: French, English, Spanish, Portuguese (Options menu)
-- **F10** toolbar, tooltips, welcome screen
-- Configurable **error log** (`logs.txt` by default)
-- Processing on **your machine** — no upload of PDFs to online services for core operations
-
-### Python API only (not in menus yet)
-
-**Compression** and **password protection** routes exist in `pdf_service.py` for future UI; they are **not** exposed in application menus today.
+- Toolbar (**F10**) and **welcome screen**
 
 ---
 
@@ -129,16 +118,13 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 ### Ouvrir et parcourir
 
 - Ouvrir un ou plusieurs PDF (**onglets**), fichiers **récents**
-- Navigation **page par page** (boutons, miniatures, scroll)
+- Navigation **page par page** (boutons, miniatures, scroll, numéro de page en pied de page)
 - **Zoom** (molette, boutons, ajustement à la largeur)
-- Pied de page : numéro de page et **angle d’orientation**
 
 ### Annoter un PDF
 
 - **Texte** enrichi (police, couleur, fond, marges, gras/italique/souligné via menu contextuel)
 - **Couleur partielle** sur une sélection (seuls les caractères sélectionnés changent)
-- **Annulation séquentielle** du formatage : Ctrl+Z annule une action à la fois (couleur → italique → gras, etc.)
-- **Marge virtuelle** en fin de saisie : espace proportionnel à la police, sans caractère persisté
 - **Formes** (14 types), **images** locales
 - Déplacer, redimensionner, **rotation d’objet** (menu contextuel — distinct de la rotation de page)
 - **Annuler / Rétablir** sur annotations, rotations de page et formatage texte
@@ -146,9 +132,7 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 
 ### Rotation de page
 
-- Boutons **↺ Rotation gauche** / **↻ Rotation droite** (±90°, **page courante**)
-- Cumul avec la rotation source ; export WYSIWYG
-- Bloqué pendant la **saisie de texte** active
+- Boutons **↺ Rotation gauche** / **↻ Rotation droite** (±90°, **page courante**), cumul avec la rotation source ; export WYSIWYG — **sauf en saisie texte**
 
 ### Enregistrer
 
@@ -158,7 +142,7 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 ### Imprimer
 
 - **Imprimer…** (menu Fichier / **Ctrl+P**) : intègre les annotations dans un PDF temporaire, puis ouvre le **dialogue d’impression natif** du système
-- Fichiers temporaires sous le répertoire temp OS (`editradoc-print/`), pas à côté du PDF source
+- Fichiers temporaires nettoyés automatiquement ; rien n’est écrit à côté de votre PDF source
 
 ### Convertir (sans cloud)
 
@@ -170,11 +154,7 @@ EditraDoc is a **100 % local PDF editor and toolkit** (Windows installer for end
 
 ### Interface
 
-- **4 langues** (FR/EN/ES/PT), barre **F10**, infobulles, traitement **local**
-
-### Hors interface
-
-- **Compression** et **protection par mot de passe** : API Python uniquement, pas encore dans les menus.
+- **4 langues** (FR/EN/ES/PT), barre **F10**, écran d’accueil
 
 ---
 
@@ -210,9 +190,7 @@ Toolbar **↺ / ↻** rotate the **entire displayed page**, not a selected objec
 | **Shift + Enter** | Insert line break |
 | **Escape** | Exit editing without keeping selection |
 
-The text frame auto-grows while typing. Soft wrap occurs at the document right edge or after manual resize / **Shift + Arrow**. A **virtual right margin** gives comfortable space at the end of the line without adding a stored character.
-
-Formatting undo (**Ctrl+Z**) is **sequential**: each keystroke reverses one formatting action (e.g. color, then italic, then bold).
+**Ctrl+Z** / **Ctrl+Y** undo and redo the last edit (including text formatting).
 
 ---
 
@@ -236,7 +214,7 @@ Sans annotation sélectionnée, **←** et **→** changent de page.
 
 **Rotation de page** : boutons ↺ / ↻ sur la **page entière** ; rotation d’objet via **menu contextuel**.
 
-**Saisie de texte** : **Entrée** valide ; **Maj+Entrée** saut de ligne ; **Échap** quitte l’édition. **Marge virtuelle** en fin de ligne ; **undo séquentiel** du formatage avec Ctrl+Z.
+**Saisie de texte** : **Entrée** valide ; **Maj+Entrée** saut de ligne ; **Échap** quitte l’édition. **Ctrl+Z** / **Ctrl+Y** annulent / rétablissent la dernière modification.
 
 ---
 
@@ -290,25 +268,24 @@ This reduces data exposure and simplifies use in constrained environments.
 ## Main features (current codebase)
 
 - **Viewing:** multi-tab, thumbnails, page navigation, zoom (fit width / page)
-- **Annotations:** rich text (in-document editing), shapes, images; **page rotation** (current page, ±90°); undo/redo including **text formatting**
-- **Text:** partial color on selection, sequential formatting undo, virtual tail margin, auto-grow frame
+- **Annotations:** rich text (in-document editing), partial color on selection, shapes, images; **page rotation** (current page, ±90°, except during text editing); undo/redo
 - **Properties:** colors, fonts, margins (text); fill, stroke, opacity (shapes)
 - **Context menus** for text, shapes, images, and blank page area
 - **Advanced split:** **page groups** (dedicated overlay)
-- **PDF tools** (Python / pypdf): **merge**, **split** (range or groups)
-- **HTML → PDF** (local, Electron `printToPDF`): File > Convert; co-located output; silent overwrite; warnings for missing assets / blocked remote resources
-- **Image(s) → PDF** (ReportLab, one page per image)
-- **Save:** PDF export with annotations, embedded images, and **page rotations** (`/Rotate`); atomic overwrite
+- **PDF tools:** **merge**, **split** (range or groups)
+- **HTML → PDF:** File > Convert; co-located output; opens in app
+- **Image(s) → PDF:** one page per image, co-located output, auto-open
+- **Save:** PDF export with annotations, embedded images, and page rotations (WYSIWYG); overwrite supported
 - **Print:** native OS print dialog after baking annotations to a temp PDF (`Ctrl+P` / File toolbar)
 - **Job queue** with tracking, session log, session persistence
-- **Spell checker** (nspell + dictionaries)
+- **Spell checker** (suggestions, personal dictionary)
 - **i18n:** French, English, Spanish, Portuguese
 
-**Not yet in UI:** freehand drawing, text alignment (left/center/right), Word/Excel conversion, PDF→other formats, compression/password menus (API exists).
+**Not yet in UI:** freehand drawing, text alignment (left/center/right), Word/Excel conversion, PDF→other formats, compression/password protection.
 
 ---
 
-**Français —** Visualisation multi-onglets, annotations texte/formes/images, **rotation de page**, undo/redo dont **formatage texte** (couleur partielle, undo séquentiel, marge virtuelle), découpe par groupes, fusion/division, HTML→PDF, image→PDF, enregistrement WYSIWYG, **impression** (dialogue OS natif), file de jobs, correcteur, i18n FR/EN/ES/PT. **Non livré en UI :** dessin libre, alignement texte, conversion Office, compression/mot de passe (API seule).
+**Français —** Visualisation multi-onglets, annotations texte/formes/images (couleur partielle sur sélection), **rotation de page** (sauf en saisie texte), undo/redo, découpe par groupes, fusion/division, HTML→PDF, image→PDF, enregistrement WYSIWYG, **impression** (dialogue OS natif), file de jobs, correcteur, i18n FR/EN/ES/PT. **Non livré en UI :** dessin libre, alignement texte, conversion Office, compression/mot de passe.
 
 ---
 
