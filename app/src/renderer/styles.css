@@ -293,6 +293,7 @@ body {
   color: #334;
 }
 
+.welcome-action-btn,
 .welcome-open-pdf-btn {
   border: 1px solid #007acc;
   background: #007acc;
@@ -304,11 +305,30 @@ body {
   font-weight: 600;
 }
 
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.welcome-actions-row {
+  display: flex;
+  gap: 10px;
+}
+
+.welcome-actions-row .welcome-action-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.welcome-action-btn:hover,
 .welcome-open-pdf-btn:hover {
   background: #0062a3;
   border-color: #0062a3;
 }
 
+.welcome-action-btn:focus-visible,
 .welcome-open-pdf-btn:focus-visible {
   outline: 2px solid #007acc;
   outline-offset: 3px;

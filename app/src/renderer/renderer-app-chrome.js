@@ -19,6 +19,8 @@
    * @property {HTMLElement | null} toolbarFileMenu
    * @property {HTMLElement | null} toolbarOptionsMenu
    * @property {HTMLElement | null} welcomeOpenPdfBtn
+   * @property {HTMLElement | null} welcomeOpenHtmlBtn
+   * @property {HTMLElement | null} welcomeOpenImageBtn
    * @property {HTMLElement | null} toolbarOpenPdfBtn
    * @property {HTMLElement | null} toolbarSaveAsBtn
    * @property {HTMLElement | null} toolbarPrintBtn
@@ -472,7 +474,19 @@
       closeAllFlyoutMenus();
       void d0.promptOpenPdf();
     };
+    const openHtmlConvertFromWelcome = (e) => {
+      e.preventDefault();
+      closeAllFlyoutMenus();
+      void window.__editifyHtmlConvert?.promptAndConvert?.();
+    };
+    const openImageConvertFromWelcome = (e) => {
+      e.preventDefault();
+      closeAllFlyoutMenus();
+      void window.__editifyImageConvert?.promptAndConvert?.();
+    };
     d0.welcomeOpenPdfBtn?.addEventListener?.("click", openPdfFromUi);
+    d0.welcomeOpenHtmlBtn?.addEventListener?.("click", openHtmlConvertFromWelcome);
+    d0.welcomeOpenImageBtn?.addEventListener?.("click", openImageConvertFromWelcome);
     d0.toolbarOpenPdfBtn?.addEventListener?.("click", openPdfFromUi);
     d0.toolbarSaveAsBtn?.addEventListener?.("click", (e) => {
       e.preventDefault();

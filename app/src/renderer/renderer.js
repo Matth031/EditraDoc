@@ -280,6 +280,8 @@ const logFileCloseBtn = document.getElementById("logFileCloseBtn");
 const logFileCurrentPathLabel = document.getElementById("logFileCurrentPathLabel");
 const logFileDefaultPathLabel = document.getElementById("logFileDefaultPathLabel");
 const welcomeOpenPdfBtn = document.getElementById("welcomeOpenPdfBtn");
+const welcomeOpenHtmlBtn = document.getElementById("welcomeOpenHtmlBtn");
+const welcomeOpenImageBtn = document.getElementById("welcomeOpenImageBtn");
 const toolbarOpenPdfBtn = document.getElementById("toolbarOpenPdfBtn");
 const toolbarSaveAsBtn = document.getElementById("toolbarSaveAsBtn");
 const toolbarPrintBtn = document.getElementById("toolbarPrintBtn");
@@ -1573,6 +1575,8 @@ chrome.bind({
   toolbarFileMenu,
   toolbarOptionsMenu,
   welcomeOpenPdfBtn,
+  welcomeOpenHtmlBtn,
+  welcomeOpenImageBtn,
   toolbarOpenPdfBtn,
   toolbarSaveAsBtn,
   toolbarPrintBtn,

@@ -49,6 +49,8 @@
   const TOOLTIP_BY_ELEMENT_ID = {
     toolbarFileBtn: "ttToolbarFile",
     welcomeOpenPdfBtn: "ttToolbarOpenPdf",
+    welcomeOpenHtmlBtn: "ttHtmlToPdf",
+    welcomeOpenImageBtn: "ttImagesToPdf",
     toolbarOpenPdfBtn: "ttToolbarOpenPdf",
     toolbarSaveAsBtn: "ttToolbarSaveAs",
     toolbarPrintBtn: "ttToolbarPrint",
@@ -281,7 +283,9 @@
         { getEl: byId("appTitle"), key: "appName" },
         { getEl: byId("welcomeTitle"), key: "welcomeTitle" },
         { getEl: byId("welcomeSubtitle"), key: "welcomeSubtitleHtml", mode: "html" },
-        { getEl: byId("welcomeOpenPdfBtn"), key: "openPdf" }
+        { getEl: byId("welcomeOpenPdfBtn"), key: "openPdf" },
+        { getEl: byId("welcomeOpenHtmlBtn"), key: "welcomeOpenHtml" },
+        { getEl: byId("welcomeOpenImageBtn"), key: "welcomeOpenImage" }
       ]);
     } catch {
       /* intentional: welcome screen strings i18n best-effort */

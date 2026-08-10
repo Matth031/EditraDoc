@@ -17,10 +17,20 @@
         <img id="welcomeLogo" class="welcome-logo" src="../../public/logo.png" alt="EditraDoc" />
         <h2 id="welcomeTitle">Bienvenue dans EditraDoc</h2>
         <p id="welcomeSubtitle">
-          Ouvre un PDF via la barre <strong>Fichier</strong> (visible en plein écran, ou avec <strong>F10</strong>), ou choisis un
-          fichier avec le bouton ci-dessous.
+          Ouvre un PDF, ou convertis un fichier HTML ou une image en PDF avec les boutons ci-dessous.
         </p>
-        <button type="button" id="welcomeOpenPdfBtn" class="welcome-open-pdf-btn" data-tooltip="Ouvre un fichier PDF."></button>
+        <div class="welcome-actions">
+          <button
+            type="button"
+            id="welcomeOpenPdfBtn"
+            class="welcome-action-btn"
+            data-tooltip="Ouvre un fichier PDF."
+          ></button>
+          <div class="welcome-actions-row">
+            <button type="button" id="welcomeOpenHtmlBtn" class="welcome-action-btn"></button>
+            <button type="button" id="welcomeOpenImageBtn" class="welcome-action-btn"></button>
+          </div>
+        </div>
       </div>
     </section>
     <div
