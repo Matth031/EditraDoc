@@ -1,9 +1,9 @@
 # EditraDoc
 
-**Local-first PDF editor and toolkit** — version **1.1.1**.  
+**Local-first PDF editor and toolkit** — version **1.1.5**.  
 Your files stay on your machine; no cloud upload is required for core PDF work.
 
-**Éditeur et boîte à outils PDF 100 % locale** — version **1.1.1**.  
+**Éditeur et boîte à outils PDF 100 % locale** — version **1.1.5**.  
 Vos fichiers restent sur votre machine ; aucun envoi vers le cloud n’est requis pour le cœur métier.
 
 ---
@@ -36,7 +36,7 @@ L’outil n’est pas encore signé numériquement : Windows peut afficher un av
 
 ## Version check (optional)
 
-EditraDoc **1.1.1** can compare your installed version with the official GitHub release:
+EditraDoc **1.1.5** can compare your installed version with the official GitHub release:
 
 - **Options** (toolbar, **F10**) → **Check for updates** — manual check anytime
 - **Check on startup** — opt-in (off by default); at most **one** check per 24 h when enabled
@@ -461,19 +461,19 @@ No command line needed: single **`.exe`** installer (PDF engine included, no sep
 | Location | When |
 |----------|------|
 | **`EditraDoc-Setup.exe` at repo root** | After `npm run dist:win` in `app/` (auto-copied by `copy-installer-to-root.mjs`) |
-| **GitHub Releases / Actions artifacts** | Download `EditraDoc-Setup.exe` from **Releases** (tag e.g. `v1.1.1`) or artifact **`editify-windows-setup`** |
+| **GitHub Releases / Actions artifacts** | Download `EditraDoc-Setup.exe` from **Releases** (tag e.g. `v1.1.5`) or artifact **`editify-windows-setup`** |
 
 `EditraDoc-Setup.exe` at root is **gitignored** (large binary). If missing, build locally or download from Releases.
 
 Releases are produced by workflow **Release Windows installer** (`.github/workflows/release-windows.yml`): regression tests include `test:embedded-python` and `test:packaged-export`.
 
-**Release tag convention (mandatory):** Git tags **must** be `vX.Y.Z` (e.g. `v1.1.4`). The workflow only runs on `v*` tags and **requires** both `EditraDoc-Setup.exe` and `latest.json` on the GitHub Release (fail closed). See [ADR-007](docs/adr/007-release-tag-and-update-manifest.md). Do **not** publish a bare semver tag like `1.1.3` or upload the installer alone.
+**Release tag convention (mandatory):** Git tags **must** be `vX.Y.Z` (e.g. `v1.1.5`). The workflow only runs on `v*` tags and **requires** both `EditraDoc-Setup.exe` and `latest.json` on the GitHub Release (fail closed). See [ADR-007](docs/adr/007-release-tag-and-update-manifest.md). Do **not** publish a bare semver tag like `1.1.3` or upload the installer alone.
 
 ---
 
-**Français —** Installateur **`.exe`** unique, sans Node/Python sur le PC cible. Fichier **`EditraDoc-Setup.exe`** à la racine après `npm run dist:win`, ou téléchargement via **Releases** GitHub (tag `v1.1.1`). Fichier gitignored si build locale. Workflow CI **Release Windows installer** avec tests de régression packagés.
+**Français —** Installateur **`.exe`** unique, sans Node/Python sur le PC cible. Fichier **`EditraDoc-Setup.exe`** à la racine après `npm run dist:win`, ou téléchargement via **Releases** GitHub (tag `v1.1.5`). Fichier gitignored si build locale. Workflow CI **Release Windows installer** avec tests de régression packagés.
 
-**Convention de tag (obligatoire) :** uniquement `vX.Y.Z` (ex. `v1.1.4`). Le workflow n’accepte que les tags `v*` et exige **exe + `latest.json`** sur la Release (échec sinon). Voir [ADR-007](docs/adr/007-release-tag-and-update-manifest.md).
+**Convention de tag (obligatoire) :** uniquement `vX.Y.Z` (ex. `v1.1.5`). Le workflow n’accepte que les tags `v*` et exige **exe + `latest.json`** sur la Release (échec sinon). Voir [ADR-007](docs/adr/007-release-tag-and-update-manifest.md).
 
 ---
 
