@@ -151,7 +151,9 @@ test("welcome: libellés convert en PT après changement langue", async () => {
   try {
     await page.evaluate(() => window.__maniE2E.setLanguage("pt"));
     await expect(page.locator("#welcomeOpenHtmlBtn")).toContainText("Abrir HTML para converter");
-    await expect(page.locator("#welcomeOpenImageBtn")).toContainText("Abrir imagem(ns) para converter");
+    await expect(page.locator("#welcomeOpenImageBtn")).toContainText(
+      "Abrir imagem(ns) para converter"
+    );
     await expect(page.locator("#welcomeSubtitle")).toContainText("HTML");
   } finally {
     await e2eCi.closeElectronApp(app);
