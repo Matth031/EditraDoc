@@ -43,6 +43,26 @@
     d.toolbarCheckUpdatesStartupBtn.classList.toggle("menu-item-checked", Boolean(enabled));
   }
 
+  function hideUpdateMenuItems() {
+    const d = requireDeps();
+    d.toolbarCheckUpdatesMenuItem?.classList.add("hidden");
+    d.toolbarCheckUpdatesStartupBtn?.classList.add("hidden");
+    hideBanner();
+  }
+
+  async function applyDistributionChannelUi() {
+    try {
+      const info = await window.maniPdfApi?.getBuildInfo?.();
+      if (info?.microsoftStore) {
+        hideUpdateMenuItems();
+        return true;
+      }
+    } catch {
+      /* intentional: hide update UI best-effort when build info unavailable */
+    }
+    return false;
+  }
+
   function hideBanner() {
     const d = requireDeps();
     d.updateAvailableBanner?.classList.add("hidden");
@@ -98,6 +118,7 @@
 
   async function runManualCheck() {
     const d = requireDeps();
+    if (await applyDistributionChannelUi()) return;
     d.chrome.closeAllFlyoutMenus();
     d.setStatus(d.t("stUpdateChecking"));
     try {
@@ -139,6 +160,7 @@
 
   async function openDownloadUrl() {
     const d = requireDeps();
+    if (await applyDistributionChannelUi()) return;
     const url =
       d.updateBannerDownloadBtn?.dataset?.downloadUrl ||
       lastStatus?.downloadUrl ||
@@ -177,8 +199,11 @@
 
   async function init() {
     wireOnce();
-    await refreshSettingsUi();
-    await refreshStatusFromMain();
+    const isStore = await applyDistributionChannelUi();
+    if (!isStore) {
+      await refreshSettingsUi();
+      await refreshStatusFromMain();
+    }
   }
 
   window.__editifyUpdateUi = {

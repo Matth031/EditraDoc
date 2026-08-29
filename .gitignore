@@ -1,5 +1,6 @@
 app/node_modules/
 app/dist/
+app/dist-store/
 resources/
 
 # Installateur Windows copié à la racine après npm run dist:win (éviter les commits de gros binaires)
@@ -44,4 +45,8 @@ docs/*
 # Artefacts de tests — conserver uniquement le PDF de référence
 tests/*
 !tests/formulaire_test.pdf
+
+# Certificats de signature locale (jamais versionner)
+*.pfx
+*.p12
 

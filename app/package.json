@@ -40,6 +40,7 @@
     "bundle:python-win": "powershell -ExecutionPolicy Bypass -File scripts/bundle-python-embed-win.ps1",
     "prepare:win-icon": "node scripts/generate-win-icon.mjs",
     "dist:win": "node scripts/write-build-info.mjs && npm run prepare:win-icon && npm run bundle:python-win && electron-builder --win && node scripts/copy-installer-to-root.mjs && node scripts/write-latest-manifest.mjs",
+    "dist:win-store": "node scripts/dist-win-store.mjs",
     "build:geometry": "node scripts/build-geometry.mjs",
     "check:geometry-artifact": "node scripts/check-geometry-artifact.mjs",
     "test:geometry-contract": "node scripts/expect-geometry-bad-tsc.mjs",
@@ -152,12 +153,6 @@
           ]
         }
       ]
-    },
-    "appx": {
-      "identityName": "MindRampart.EditraDoc",
-      "publisherDisplayName": "MindRampart",
-      "applicationId": "EditraDoc",
-      "displayName": "EditraDoc"
     },
     "nsis": {
       "oneClick": false,

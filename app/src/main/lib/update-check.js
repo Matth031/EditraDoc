@@ -9,6 +9,7 @@ const {
   isRemoteVersionNewer,
   shouldRunPeriodicUpdateCheck
 } = require("../../lib/update-manifest");
+const { isMicrosoftStoreBuild } = require("../../lib/distribution-channel");
 const { getInstalledVersion } = require("./build-info");
 const appSettings = require("../app-settings");
 const { logInfo, logWarn } = require("../logger");
@@ -156,6 +157,17 @@ function buildStatusBase(deps = {}) {
  */
 async function checkForUpdates(options = {}, deps = {}) {
   const force = Boolean(options.force);
+  if (isMicrosoftStoreBuild()) {
+    const status = {
+      ...buildStatusBase(deps),
+      skipped: true,
+      reason: "MICROSOFT_STORE",
+      updateAvailable: false,
+      downloadUrl: null
+    };
+    lastStatus = status;
+    return status;
+  }
   const fetch = deps.fetchTextUrl || fetchTextUrl;
   const getSettings = deps.getUpdateSettings || (() => appSettings.getUpdateSettings());
   const setLastCheck =

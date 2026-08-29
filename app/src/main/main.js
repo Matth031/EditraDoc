@@ -18,6 +18,8 @@ const {
 const appSettings = require("./app-settings");
 const { getBuildInfoPayload } = require("./lib/build-info");
 const { checkForUpdates, getUpdateStatus } = require("./lib/update-check");
+const { isMicrosoftStoreBuild } = require("../lib/distribution-channel");
+const { resolveEmbeddedPythonExe } = require("./lib/store-python-runtime");
 const { isOutputPdfInSameDirectoryAsInput } = require("./lib/path-guard");
 const { validatePdfWithPython } = require("./lib/python-validation");
 const { evaluatePdfOpen } = require("./lib/pdf-open");
@@ -118,8 +120,8 @@ function getPythonLaunchConfig() {
     MANI_PDF_SERVICE_TOKEN: pythonServiceToken
   };
   if (app.isPackaged && process.platform === "win32") {
-    const embedded = path.join(process.resourcesPath, "python-runtime", "python.exe");
-    if (fs.existsSync(embedded)) {
+    const embedded = resolveEmbeddedPythonExe();
+    if (embedded) {
       return { command: embedded, args: [scriptPath], cwd, env };
     }
   }
@@ -1412,6 +1414,7 @@ function notifyUpdateStatus(status) {
 }
 
 async function scheduleStartupUpdateCheck() {
+  if (isMicrosoftStoreBuild()) return;
   const settings = appSettings.getUpdateSettings();
   if (!settings.checkUpdatesOnStartup) return;
   try {
@@ -1427,6 +1430,16 @@ ipcMain.handle("app:get-build-info", async () => getBuildInfoPayload());
 ipcMain.handle("update:get-status", async () => ({ ok: true, status: getUpdateStatus() }));
 
 ipcMain.handle("update:check-now", async () => {
+  if (isMicrosoftStoreBuild()) {
+    const status = {
+      ok: true,
+      skipped: true,
+      reason: "MICROSOFT_STORE",
+      updateAvailable: false,
+      downloadUrl: null
+    };
+    return { ok: true, status };
+  }
   try {
     const status = await checkForUpdates({ force: true });
     notifyUpdateStatus(status);
@@ -1444,6 +1457,12 @@ ipcMain.handle("update:get-settings", async () => ({
 }));
 
 ipcMain.handle("update:set-settings", async (_, payload) => {
+  if (isMicrosoftStoreBuild()) {
+    return {
+      ok: true,
+      settings: { ...appSettings.getUpdateSettings(), checkUpdatesOnStartup: false }
+    };
+  }
   const enabled = Boolean(payload?.checkUpdatesOnStartup);
   appSettings.setCheckUpdatesOnStartup(enabled);
   if (enabled) {

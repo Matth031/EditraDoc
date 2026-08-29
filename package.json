@@ -9,6 +9,7 @@
     "build": "npm --prefix app run build",
     "dist": "npm --prefix app run dist",
     "dist:win": "npm --prefix app run dist:win",
+    "dist:win-store": "npm --prefix app run dist:win-store",
     "test": "npm --prefix app run test",
     "e2e": "npm --prefix app run e2e"
   },

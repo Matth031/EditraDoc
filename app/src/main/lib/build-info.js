@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { app } = require("electron");
+const { isMicrosoftStoreBuild } = require("../../lib/distribution-channel");
 
 /** @type {{ version: string, gitCommit: string | null, buildTime: string | null } | null} */
 let cached = null;
@@ -109,7 +110,8 @@ function getBuildInfoPayload(deps = {}) {
     ok: true,
     version: info.version,
     gitCommit: info.gitCommit,
-    buildTime: info.buildTime
+    buildTime: info.buildTime,
+    microsoftStore: isMicrosoftStoreBuild()
   };
 }
 
