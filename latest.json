@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "product": "EditraDoc",
-  "version": "1.1.5",
-  "tag": "v1.1.5",
-  "publishedAt": "2026-08-29T03:38:37.893Z",
-  "releaseNotesUrl": "https://github.com/Matth031/EditraDoc/releases/tag/v1.1.5",
+  "version": "1.1.6",
+  "tag": "v1.1.6",
+  "publishedAt": "2026-10-05T16:40:23.950Z",
+  "releaseNotesUrl": "https://github.com/Matth031/EditraDoc/releases/tag/v1.1.6",
   "assets": {
     "windows": {
       "filename": "EditraDoc-Setup.exe",
-      "url": "https://github.com/Matth031/EditraDoc/releases/download/v1.1.5/EditraDoc-Setup.exe",
+      "url": "https://github.com/Matth031/EditraDoc/releases/download/v1.1.6/EditraDoc-Setup.exe",
       "latestUrl": "https://github.com/Matth031/EditraDoc/releases/latest/download/EditraDoc-Setup.exe",
-      "sha256": "0b726a0569e5c33e67c7cb5881166ee10c5656ee9cd9c73c92dcbf216109d997",
-      "size": 145852814
+      "sha256": "58cf35940ca20e28c1c968df84ce1a6ddf1afe81f40debac464f048e7aa83c6f",
+      "size": 145852514
     }
   }
 }

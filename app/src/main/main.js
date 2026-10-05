@@ -54,6 +54,7 @@ const {
   printBakedPdf
 } = require("./lib/pdf-print");
 const { freeLocalPort } = require("./lib/free-local-port");
+const { acquireSingleInstanceLock, focusExistingWindow } = require("./lib/single-instance");
 const {
   isPythonExternalAttach,
   resolvePythonServiceToken
@@ -1718,7 +1719,16 @@ ipcMain.handle("spellcheck:is-custom-word", async (_, payload) => {
   }
 });
 
+// Instance unique : une 2e instance tuerait le service Python de la 1re (port 8765 fixe).
+const hasSingleInstanceLock = acquireSingleInstanceLock(app, process.env);
+if (hasSingleInstanceLock) {
+  app.on("second-instance", () => focusExistingWindow(mainWindow));
+} else {
+  app.quit();
+}
+
 app.whenReady().then(() => {
+  if (!hasSingleInstanceLock) return;
   logStartupBanner();
   loadSensitiveLog();
   loadJobs();
