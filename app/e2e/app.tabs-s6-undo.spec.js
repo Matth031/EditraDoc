@@ -104,7 +104,8 @@ async function launchApp(primaryPdfPath) {
   });
   const page = await app.firstWindow({ timeout: e2eCi.electronFirstWindowTimeoutMs() });
   await page.waitForLoadState("domcontentloaded");
-  await page.waitForFunction(() => !!window.maniPdfApi);
+  // `__maniE2E` est installé après l'abonnement à `pdf:open-from-menu` : envoyé plus tôt, l'ordre est perdu.
+  await page.waitForFunction(() => !!window.maniPdfApi && !!window.__maniE2E?.injectTextForTest);
   return { app, page };
 }
 
