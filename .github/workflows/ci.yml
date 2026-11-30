@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-python@v6
         with:
@@ -37,6 +37,10 @@ jobs:
 
       - name: Install node deps
         run: npm ci
+
+      # Electron >= 42 : plus de téléchargement au postinstall.
+      - name: Download Electron binary
+        run: npx --no install-electron
 
       - name: Build geometry IIFE (tsc)
         run: npm run build:geometry
@@ -106,7 +110,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-python@v6
         with:
@@ -117,6 +121,10 @@ jobs:
 
       - name: Install node deps
         run: npm ci
+
+      # Electron >= 42 : plus de téléchargement au postinstall.
+      - name: Download Electron binary
+        run: npx --no install-electron
 
       - name: Run node unit tests (shape parity, libs)
         run: npm run test:node

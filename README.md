@@ -310,7 +310,7 @@ This reduces data exposure and simplifies use in constrained environments.
 
 | Layer | Technologies |
 |-------|----------------|
-| **App shell** | Electron **41.x** (`app/package.json`; main entry `src/main/main.js`) — kept current on critical CVEs within the 41 line |
+| **App shell** | Electron **45.x** (`app/package.json`; main entry `src/main/main.js`) |
 | **Secure bridge** | `preload.js` → `window.maniPdfApi` (context isolation; no Node in the renderer) |
 | **Renderer** | Vanilla HTML/CSS/JS; **pdf.js** via `pdfjs-dist` **6.x** (`pdfjs-bridge.mjs`) |
 | **PDF service** | Python 3, **pypdf**, **reportlab**; HTTP server **127.0.0.1:8765**; **Windows** package embeds **python-runtime** (`bundle-python/win`) |
@@ -325,7 +325,7 @@ This reduces data exposure and simplifies use in constrained environments.
 
 ---
 
-**Français —** Electron **41.x** (maintenu sur CVE critiques), preload isolé, renderer vanilla + pdf.js **6.x**, service Python local (runtime embarqué **Windows**), conversion HTML sans Python, rotation `/Rotate`, **impression** native, formatage texte, nspell (dicos FR/EN/ES/**pt-PT**), ESLint/Prettier/c8/Playwright. Packaging : **NSIS Windows** = livrable complet ; macOS/Linux = cibles builder / CI, pas encore un installateur utilisateur final (pas de Python embarqué ni signature Apple).
+**Français —** Electron **45.x**, preload isolé, renderer vanilla + pdf.js **6.x**, service Python local (runtime embarqué **Windows**), conversion HTML sans Python, rotation `/Rotate`, **impression** native, formatage texte, nspell (dicos FR/EN/ES/**pt-PT**), ESLint/Prettier/c8/Playwright. Packaging : **NSIS Windows** = livrable complet ; macOS/Linux = cibles builder / CI, pas encore un installateur utilisateur final (pas de Python embarqué ni signature Apple).
 
 ---
 
@@ -485,7 +485,7 @@ All npm app commands run from **`app/`** (root `package.json` relays some script
 
 | Tool | Detail |
 |------|--------|
-| **Node.js** | **20.x** recommended (CI version); npm included |
+| **Node.js** | **22.12+** (CI uses 22.x; required by Electron 45); npm included |
 | **Python 3** | `python` (Windows) or `python3` (Linux/macOS) on PATH for dev |
 | **pip** | `pypdf`, `reportlab` via `python -m pip install -r python/requirements.txt` |
 
@@ -537,7 +537,7 @@ Other platforms (`npm run dist`) currently rely on **system Python**; only **Win
 
 ---
 
-**Français —** Prérequis : Node 20.x, Python 3 + pip (`pypdf`, `reportlab`). Dev : `cd app && npm install && npm run dev`. Build : `npm run build` (décompressé), `npm run dist:win` (installateur NSIS + Python embarqué Windows). Commandes depuis `app/` ou relais racine.
+**Français —** Prérequis : Node 22.12+, Python 3 + pip (`pypdf`, `reportlab`). Dev : `cd app && npm install && npm run dev`. Build : `npm run build` (décompressé), `npm run dist:win` (installateur NSIS + Python embarqué Windows). Commandes depuis `app/` ou relais racine.
 
 ---
 

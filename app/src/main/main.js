@@ -61,6 +61,7 @@ const {
   resolvePythonServiceToken
 } = require("./lib/python-external-attach");
 const { createSpellcheckClient } = require("./spellcheck-client");
+const { createOpenDirectoryMemory } = require("./lib/open-directory");
 const MENU_I18N = require("../lib/menu-i18n-data");
 
 // Journal d'erreurs : logs.txt à la racine d'installation (voir logger.js).
@@ -143,6 +144,7 @@ let activeJobId = null;
 let sensitiveActionsLog = null;
 /** @type {string[]} */
 let recentPdfs = [];
+const openDirectory = createOpenDirectoryMemory({ getRecentPaths: () => recentPdfs });
 
 function loadRecentPdfs() {
   try {
@@ -558,10 +560,12 @@ function createMenu() {
           click: async () => {
             if (!mainWindow) return;
             const result = await dialog.showOpenDialog(mainWindow, {
+              ...openDirectory.dialogOptions(),
               properties: ["openFile"],
               filters: [{ name: "PDF", extensions: ["pdf"] }]
             });
             if (!result.canceled && result.filePaths[0]) {
+              openDirectory.remember(result.filePaths[0]);
               mainWindow.webContents.send("pdf:open-from-menu", result.filePaths[0]);
             }
           }
@@ -1123,10 +1127,12 @@ ipcMain.handle("pdf:unregister-open-path", async (_, pdfPath) => {
 async function showOpenFileDialog(filters) {
   if (!mainWindow) return { ok: false, error: "Fenetre principale indisponible." };
   const result = await dialog.showOpenDialog(mainWindow, {
+    ...openDirectory.dialogOptions(),
     properties: ["openFile"],
     filters
   });
   if (result.canceled || !result.filePaths[0]) return { ok: false, cancelled: true };
+  openDirectory.remember(result.filePaths[0]);
   return { ok: true, path: result.filePaths[0] };
 }
 
@@ -1136,10 +1142,12 @@ async function showOpenFileDialog(filters) {
 async function showOpenImagesDialog() {
   if (!mainWindow) return { ok: false, error: "Fenetre principale indisponible." };
   const result = await dialog.showOpenDialog(mainWindow, {
+    ...openDirectory.dialogOptions(),
     properties: ["openFile", "multiSelections"],
     filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg"] }]
   });
   if (result.canceled || !result.filePaths?.length) return { ok: false, cancelled: true };
+  openDirectory.remember(result.filePaths[0]);
   return { ok: true, paths: result.filePaths };
 }
 

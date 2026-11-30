@@ -24,12 +24,16 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
 
       - name: Install Node dependencies
         run: npm ci
+
+      # Electron >= 42 : plus de téléchargement au postinstall.
+      - name: Download Electron binary
+        run: npx --no install-electron
 
       - name: Build NSIS installer (embedded Python)
         # dist:win copie EditraDoc-Setup.exe à la racine du dépôt et génère latest.json

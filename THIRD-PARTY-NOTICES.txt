@@ -55,7 +55,7 @@ dictionary-pt-pt 2.0.0
          morphological annotations for the nspell engine; the redistributed
          package files themselves are unchanged on disk.
 
-dompurify 3.4.12
+dompurify 3.5.0
   License alternatives declared: MPL-2.0 OR Apache-2.0
   License elected for EditraDoc redistribution: Apache-2.0
   Copyright: Cure53 and contributors
@@ -82,7 +82,7 @@ jsdom 29.1.1
          Transitive MIT/BSD dependencies accompany the package in
          node_modules; their package LICENSE files travel with the ASAR.
 
-pdfjs-dist 5.6.205
+pdfjs-dist 6.2.108
   License: Apache-2.0
   Project: https://github.com/mozilla/pdf.js
   Full Apache-2.0 text: licenses/Apache-2.0.txt
@@ -101,7 +101,7 @@ app directory, not as npm packages inside the ASAR).
   Project: https://www.electronjs.org/
   Notes: Do not remove these files from Windows (or future MSIX) packages.
          Version embedded depends on the Electron version used at build
-         time (currently electron ^41.x in app/package.json).
+         time (currently electron ^45.x in app/package.json).
 
 
 ----------------------------------------------------------------------
