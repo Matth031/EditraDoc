@@ -264,6 +264,8 @@
       fontStyle: cs.fontStyle,
       lineHeight: cs.lineHeight,
       letterSpacing: cs.letterSpacing,
+      fontKerning: cs.fontKerning,
+      fontVariantLigatures: cs.fontVariantLigatures,
       color: cs.color,
       whiteSpace: "pre-wrap",
       wordBreak: "break-word",
@@ -274,9 +276,18 @@
     const content = contentEl.cloneNode(true);
     stripSpellHighlightMarkup(content);
     content.querySelectorAll?.(".resize-handle")?.forEach((h) => h.remove());
-    content.style.width = "100%";
-    content.style.maxWidth = "100%";
-    content.style.boxSizing = "border-box";
+    // La coque a déjà la largeur utile : la copie ne doit rien en retirer (marges, bordure).
+    Object.assign(content.style, {
+      position: "static",
+      transform: "none",
+      margin: "0",
+      padding: "0",
+      border: "0",
+      width: "100%",
+      maxWidth: "100%",
+      height: "auto",
+      boxSizing: "border-box"
+    });
     shell.appendChild(content);
     return shell;
   }
@@ -356,9 +367,13 @@
     const plain = plainTextIndexFromRoot(contentRoot);
     if (!plain) return [];
 
-    const domOffsets = filterSoftWrapOffsets(plain, getVisualLineBreakOffsets(contentRoot));
-    if (domOffsets.length) return domOffsets;
+    // Mesure sur le nœud affiché : une copie détachée n'a pas de mise en page.
+    // S'il est rendu, son résultat fait foi, y compris « aucune coupure ».
+    if (displayRoot.isConnected && displayRoot.getClientRects().length) {
+      return filterSoftWrapOffsets(plain, getVisualLineBreakOffsets(displayRoot));
+    }
 
+    // Repli canvas, uniquement sans mise en page disponible.
     const width =
       contentWidthPx > 0
         ? contentWidthPx
@@ -407,6 +422,13 @@
     }
 
     forceLayoutReflow(displayRoot);
+
+    // Affiché sans retour automatique : le PDF ne doit en ajouter aucun.
+    const shownWhiteSpace = getComputedStyle(displayRoot).whiteSpace;
+    if (shownWhiteSpace === "pre" || shownWhiteSpace === "nowrap") {
+      const shown = getExportContentRoot(displayRoot);
+      return sanitizeTextHtml(shown?.innerHTML || "");
+    }
 
     const measureCtx = getTextExportMeasureContext(displayRoot);
     const measureRoot = createExportMeasureRoot(displayRoot);

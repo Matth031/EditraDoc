@@ -1369,6 +1369,9 @@ body.dnd-active #annotationLayer {
 }
 
 .annotation.text {
+  /* WYSIWYG export : ReportLab n'applique ni crénage ni ligatures. */
+  font-kerning: none;
+  font-variant-ligatures: none;
   padding: 6px 8px;
   min-width: 0;
   white-space: pre;

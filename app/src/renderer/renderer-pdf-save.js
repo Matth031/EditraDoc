@@ -305,7 +305,11 @@
           d.syncTextFromEditor(item, ed);
           return;
         }
-        const html = String(node.innerHTML || "").trim();
+        // Les poignées de la zone sélectionnée sont des <div> : recopiées dans le texte, elles
+        // passeraient pour des retours à la ligne manuels et bloqueraient le recalcul du cadre.
+        const content = node.cloneNode(true);
+        content.querySelectorAll(".resize-handle").forEach((handle) => handle.remove());
+        const html = String(content.innerHTML || "").trim();
         if (html) {
           item.textHtml = d.sanitizeTextHtml(html);
           item.text = d.plainTextForAnnotationItem(item);

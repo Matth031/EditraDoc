@@ -55,6 +55,9 @@
     node.style.wordBreak = "break-word";
     node.style.overflowWrap = "break-word";
     node.style.pointerEvents = "none";
+    // Même règle que `.annotation.text` (ReportLab n'applique ni crénage ni ligatures).
+    node.style.fontKerning = "none";
+    node.style.fontVariantLigatures = "none";
     node.style.margin = "0";
     node.style.border = "0";
     node.style.boxSizing = "border-box";
@@ -93,9 +96,11 @@
 
   function measureLineWidthNoWrap(item, lineText) {
     const m = ensureMeasureTextNode();
-    applyMeasureTextNodeStyles(m, item, { width: "auto", whiteSpace: "nowrap" });
+    // \u00ab pre \u00bb et non \u00ab nowrap \u00bb : nowrap fusionne les espaces multiples et sous-estime la largeur.
+    applyMeasureTextNodeStyles(m, item, { width: "auto", whiteSpace: "pre" });
     m.textContent = lineText === "" ? "\u00a0" : lineText;
-    return Math.ceil(m.scrollWidth || 0);
+    // scrollWidth est arrondi \u00e0 l'entier le plus proche : arrondir au sup\u00e9rieur la largeur r\u00e9elle.
+    return Math.ceil(Math.max(m.scrollWidth || 0, m.getBoundingClientRect?.().width || 0));
   }
 
   /**

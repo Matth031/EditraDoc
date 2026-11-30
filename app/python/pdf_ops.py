@@ -247,13 +247,32 @@ def _expand_text_box_for_paragraph(
     return w, h, fw, fh
 
 
+def _wrap_tolerance(font_size: float) -> float:
+    """Dépassement absorbable : arrondis entre la mesure écran et les métriques ReportLab."""
+    return max(2.0, font_size * 0.1)
+
+
+def _absorb_rounding_overflow(plain: str, font_name: str, font_size: float, fw: float) -> float:
+    """Supplément de largeur à accorder pour qu'une ligne affichée entière ne soit pas recoupée."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    try:
+        widths = [stringWidth(line, font_name, font_size) for line in str(plain or "").split("\n")]
+    except Exception:
+        return 0.0
+    limit = fw + _wrap_tolerance(font_size)
+    # Les lignes nettement plus larges sont de vrais retours automatiques : on les ignore.
+    longest = max((w for w in widths if w <= limit), default=0.0)
+    return longest + 0.5 - fw if longest > fw else 0.0
+
+
 def _plain_text_fits_one_line(plain: str, font_name: str, font_size: float, fw: float) -> bool:
     from reportlab.pdfbase.pdfmetrics import stringWidth
 
     if not plain or "\n" in plain:
         return False
     try:
-        return stringWidth(plain, font_name, font_size) <= fw + 1.0
+        return stringWidth(plain, font_name, font_size) <= fw + _wrap_tolerance(font_size)
     except Exception:
         return False
 
@@ -730,9 +749,17 @@ def apply_annotations(input_path: str, output_path: str, canvases_px_by_page: di
                     except Exception:
                         frag = _plain_to_paragraph_fragment(plain or " ")
                         para = Paragraph(frag, style)
+                    w += _absorb_rounding_overflow(
+                        plain, font_name, font_size, max(1.0, w - 2 * padding)
+                    )
+                    box_h = h
                     w, h, fw, fh = _expand_text_box_for_paragraph(
                         w, h, padding, para, plain=plain, font_name=font_name, font_size=font_size
                     )
+                    # Origine PDF en bas à gauche : un cadre agrandi doit descendre, comme à l'écran,
+                    # sinon la première ligne remonte au-dessus de sa position.
+                    box_x = 0.0 if use_canvas_space else x
+                    box_y = (0.0 if use_canvas_space else y) - (h - box_h)
                     draw_path = (
                         "drawString"
                         if _should_draw_plain_string(
@@ -763,44 +790,27 @@ def apply_annotations(input_path: str, output_path: str, canvases_px_by_page: di
                         bgc = _color(str(bg))
                         if bgc is not None:
                             c.setFillColor(bgc)
-                            if use_canvas_space:
-                                c.rect(0, 0, w, h, stroke=0, fill=1)
-                            else:
-                                c.rect(x, y, w, h, stroke=0, fill=1)
+                            c.rect(box_x, box_y, w, h, stroke=0, fill=1)
+                    text_x = box_x + padding
+                    baseline_y = box_y + h - padding - font_size
                     if _should_draw_plain_string(
                         plain, has_markup, raw_html, font_name, font_size, fw
                     ):
                         c.setFillColor(text_color)
                         c.setFont(font_name, font_size)
-                        if use_canvas_space:
-                            c.drawString(padding, h - padding - font_size, plain[:2000])
-                        else:
-                            c.drawString(x + padding, y + h - padding - font_size, plain[:2000])
+                        c.drawString(text_x, baseline_y, plain[:2000])
                     else:
-                        if use_canvas_space:
-                            frame = Frame(
-                                padding,
-                                padding,
-                                fw,
-                                fh,
-                                leftPadding=0,
-                                rightPadding=0,
-                                topPadding=0,
-                                bottomPadding=0,
-                                showBoundary=0,
-                            )
-                        else:
-                            frame = Frame(
-                                x + padding,
-                                y + padding,
-                                fw,
-                                fh,
-                                leftPadding=0,
-                                rightPadding=0,
-                                topPadding=0,
-                                bottomPadding=0,
-                                showBoundary=0,
-                            )
+                        frame = Frame(
+                            text_x,
+                            box_y + padding,
+                            fw,
+                            fh,
+                            leftPadding=0,
+                            rightPadding=0,
+                            topPadding=0,
+                            bottomPadding=0,
+                            showBoundary=0,
+                        )
                         try:
                             frame.addFromList([para], c)
                         except Exception:
@@ -814,16 +824,9 @@ def apply_annotations(input_path: str, output_path: str, canvases_px_by_page: di
                                     fb_para = Paragraph(fallback_frag, style)
                                     frame.addFromList([fb_para], c)
                                 except Exception:
-                                    if use_canvas_space:
-                                        c.drawString(padding, h - padding - font_size, plain[:2000])
-                                    else:
-                                        c.drawString(
-                                            x + padding, y + h - padding - font_size, plain[:2000]
-                                        )
-                            elif use_canvas_space:
-                                c.drawString(padding, h - padding - font_size, plain[:2000])
+                                    c.drawString(text_x, baseline_y, plain[:2000])
                             else:
-                                c.drawString(x + padding, y + h - padding - font_size, plain[:2000])
+                                c.drawString(text_x, baseline_y, plain[:2000])
                 elif a_kind == "image":
                     b64 = a.get("src_base64")
                     if b64:
