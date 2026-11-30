@@ -55,6 +55,7 @@ const {
 } = require("./lib/pdf-print");
 const { freeLocalPort } = require("./lib/free-local-port");
 const { acquireSingleInstanceLock, focusExistingWindow } = require("./lib/single-instance");
+const { SLOW_MS, createSystemSampler, watchEventLoopLag } = require("./lib/perf-monitor");
 const {
   isPythonExternalAttach,
   resolvePythonServiceToken
@@ -1178,7 +1179,15 @@ ipcMain.handle("session:save", async (_, payload) => {
       logWarn("session:save", prepared.error, { errorCode: prepared.errorCode });
       return prepared;
     }
+    const writeStartedAt = Date.now();
     fs.writeFileSync(sessionStatePath, prepared.serialized, "utf8");
+    const writeMs = Date.now() - writeStartedAt;
+    if (writeMs >= SLOW_MS) {
+      logInfo("perf", "ecriture-session-lente", {
+        ms: writeMs,
+        sizeKo: Math.round(Buffer.byteLength(prepared.serialized, "utf8") / 1024)
+      });
+    }
     return { ok: true };
   } catch (error) {
     logIpcFailure("session:save", error);
@@ -1522,6 +1531,9 @@ ipcMain.handle("sensitive:list", async () => ({
   actions: getSensitiveActionsLog().getActions()
 }));
 
+/** Créé après app ready (getAppMetrics). */
+let samplePerfSystem = null;
+
 function handleLogEventPayload(payload) {
   const level = String(payload?.level || "info").toLowerCase();
   const scope = String(payload?.scope || "renderer");
@@ -1532,7 +1544,9 @@ function handleLogEventPayload(payload) {
     logExportAudit(scope, message, rawData);
     return;
   }
-  const data = rawData;
+  // Lenteur signalée par l'interface : on ajoute l'état du PC au même moment.
+  const data =
+    scope === "perf" && samplePerfSystem ? { ...rawData, system: samplePerfSystem() } : rawData;
   if (level === "error") logError(scope, message, data);
   else if (level === "warn") logWarn(scope, message, data);
   else if (level === "debug") logDebug(scope, message, data);
@@ -1730,6 +1744,12 @@ if (hasSingleInstanceLock) {
 app.whenReady().then(() => {
   if (!hasSingleInstanceLock) return;
   logStartupBanner();
+  samplePerfSystem = createSystemSampler(app);
+  // Rafraîchit la référence : le % CPU journalisé porte sur les dernières secondes.
+  setInterval(samplePerfSystem, 5000).unref();
+  watchEventLoopLag((ms) => {
+    logInfo("perf", "processus-principal-bloque", { ms, system: samplePerfSystem() });
+  });
   loadSensitiveLog();
   loadJobs();
   loadRecentPdfs();

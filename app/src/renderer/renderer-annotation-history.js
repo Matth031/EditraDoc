@@ -36,6 +36,12 @@
   }
 
   function captureSnapshot(tab) {
+    const monitor = window.__editifyPerfMonitor;
+    if (!monitor) return captureSnapshotNow(tab);
+    return monitor.step("captureSnapshot", () => captureSnapshotNow(tab));
+  }
+
+  function captureSnapshotNow(tab) {
     const snapshot = JSON.stringify(getTabSnapshotState(tab));
     tab.undoStack.push(snapshot);
     if (tab.undoStack.length > 50) tab.undoStack.shift();

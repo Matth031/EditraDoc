@@ -140,6 +140,7 @@ export default [
       "src/renderer/renderer-update-ui.js",
       "src/renderer/renderer-i18n-apply.js",
       "src/renderer/renderer-e2e-helpers.js",
+      "src/renderer/renderer-perf-monitor.js",
       "src/renderer/renderer-sidebars.js",
       "src/renderer/renderer-text-ctx-menu.js",
       "src/renderer/renderer-shape-image-ctx-menu.js",

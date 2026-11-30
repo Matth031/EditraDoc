@@ -64,22 +64,32 @@
       const d = requireDeps();
       const api = getApi();
       if (api?.isE2E?.()) return { ok: true };
-      const tabsPayload = d.state.tabs.map((t) => ({
-        id: t.id,
-        name: t.name,
-        path: t.path,
-        currentPage: t.currentPage || 1,
-        annotationsByPage: cloneForSession(t.annotationsByPage || {}),
-        pageRotationsByPage: cloneForSession(t.pageRotationsByPage || {}),
-        pageRotationsUserTouched: cloneForSession(t.pageRotationsUserTouched || {}),
-        viewportByPage: cloneForSession(t.viewportByPage || {}),
-        undoStack: Array.isArray(t.undoStack) ? cloneForSession(t.undoStack) : [],
-        redoStack: Array.isArray(t.redoStack) ? cloneForSession(t.redoStack) : []
-      }));
+      const monitor = window.__editifyPerfMonitor;
+      const buildTabsPayload = () =>
+        d.state.tabs.map((t) => ({
+          id: t.id,
+          name: t.name,
+          path: t.path,
+          currentPage: t.currentPage || 1,
+          annotationsByPage: cloneForSession(t.annotationsByPage || {}),
+          pageRotationsByPage: cloneForSession(t.pageRotationsByPage || {}),
+          pageRotationsUserTouched: cloneForSession(t.pageRotationsUserTouched || {}),
+          viewportByPage: cloneForSession(t.viewportByPage || {}),
+          undoStack: Array.isArray(t.undoStack) ? cloneForSession(t.undoStack) : [],
+          redoStack: Array.isArray(t.redoStack) ? cloneForSession(t.redoStack) : []
+        }));
+      const tabsPayload = monitor
+        ? monitor.step("sauvegardeSession:copie", buildTabsPayload)
+        : buildTabsPayload();
+      const sendStartedAt = Date.now();
       const saveResult = await api.saveSession({
         tabs: tabsPayload,
         activeTabId: d.state.activeTabId
       });
+      const sendMs = Date.now() - sendStartedAt;
+      if (monitor && sendMs >= monitor.SLOW_MS) {
+        monitor.report("etape-lente", { name: "sauvegardeSession:envoi-ecriture", ms: sendMs });
+      }
       if (saveResult && !saveResult.ok) {
         // Plafond 50 Mo (E-AUDIT-02.5) : géré côté main via prepareSessionSavePayload —
         // on affiche le message i18n, on ne recalcule pas la taille ici.

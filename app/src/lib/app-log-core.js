@@ -10,7 +10,7 @@ const LEVEL_RANK = Object.freeze({
 });
 
 /** Scopes opérationnels toujours journalisés (hors audit export S19). */
-const ALWAYS_LOG_SCOPES = new Set(["save", "renderer:save", "annotation"]);
+const ALWAYS_LOG_SCOPES = new Set(["save", "renderer:save", "annotation", "perf"]);
 
 const SENSITIVE_KEY = /password|token|secret|authorization|api[_-]?key|credential/i;
 const EXPORT_AUDIT_PATH_KEY = /^(input_path|output_path|input|output|path)$/i;

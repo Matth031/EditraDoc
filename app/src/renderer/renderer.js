@@ -1717,6 +1717,7 @@ i18nApply.bind({
 
 try {
   window.__editifyPerfInstrument?.install?.();
+  window.__editifyPerfMonitor?.install(() => window.__editifyPerfMonitor.describeState(state));
   if (window.__editifyPerfInstrument?.isEnabled?.()) {
     applySelectedPropertiesLive = annotationProps.applySelectedPropertiesLive;
   }

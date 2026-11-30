@@ -120,7 +120,17 @@
     }
   }
 
+  /** Mesure de lenteur (no-op si le module n'est pas chargé, ex. tests). */
+  function timed(kind, name, fn) {
+    const monitor = window.__editifyPerfMonitor;
+    return monitor ? monitor[kind](name, fn) : fn();
+  }
+
   function renderAnnotations() {
+    return timed("step", "renderAnnotations", renderAnnotationsNow);
+  }
+
+  function renderAnnotationsNow() {
     const d = requireDeps();
     const pdfLayerRef = /** @type {{ annotationLayer: HTMLElement | null }} */ (d.pdfLayerRef);
     if (!pdfLayerRef.annotationLayer) return;
@@ -775,6 +785,10 @@
   }
 
   function addAnnotation(type, extra = {}) {
+    timed("action", "ajout-annotation", () => addAnnotationNow(type, extra));
+  }
+
+  function addAnnotationNow(type, extra) {
     const d = requireDeps();
     const getActiveTab = /** @type {() => object | null} */ (d.getActiveTab);
     const tab = getActiveTab();
@@ -846,10 +860,10 @@
       captureLastTextStyleFromItem(annotation);
     }
     const syncPropertyInputs = /** @type {() => void} */ (d.syncPropertyInputs);
-    syncPropertyInputs();
+    timed("step", "syncPropertyInputs", syncPropertyInputs);
     renderAnnotations();
     if (type === "text") {
-      focusTextAnnotationEditor(id);
+      timed("step", "focusTextEditor", () => focusTextAnnotationEditor(id));
     }
     logAnnotationAudit("add", tab, annotation, pageKey);
     const session = /** @type {{ scheduleAutoSave: () => void }} */ (d.session);
@@ -857,6 +871,10 @@
   }
 
   function pasteClipboardIntoActivePage() {
+    timed("action", "collage-annotation", pasteClipboardNow);
+  }
+
+  function pasteClipboardNow() {
     const d = requireDeps();
     const getActiveTab = /** @type {() => object | null} */ (d.getActiveTab);
     const tab = getActiveTab();
@@ -901,7 +919,7 @@
     state.selectedAnnotationId = data.id;
     state.editingAnnotationId = null;
     const syncPropertyInputs = /** @type {() => void} */ (d.syncPropertyInputs);
-    syncPropertyInputs();
+    timed("step", "syncPropertyInputs", syncPropertyInputs);
     renderAnnotations();
     logAnnotationAudit("paste", tab, data, targetPage);
     const session = /** @type {{ scheduleAutoSave: () => void }} */ (d.session);
