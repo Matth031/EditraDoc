@@ -1,4 +1,4 @@
-# Telecharge Python embeddable Windows (amd64), installe pip, pypdf et reportlab dans bundle-python/win.
+# Telecharge Python embeddable Windows (amd64), installe pip et python/requirements.txt dans bundle-python/win.
 # Requis pour `npm run dist:win` (installateur autonome sans Python systeme sur le poste cible).
 $ErrorActionPreference = "Stop"
 $AppDir = Split-Path -Parent $PSScriptRoot
@@ -45,7 +45,7 @@ try {
   Write-Host "[bundle-python] pip / dependances"
   & .\python.exe $getPip --no-warn-script-location
   & .\python.exe -m pip install --upgrade pip
-  & .\python.exe -m pip install "pypdf>=4.0" "reportlab>=4.0" "jsonschema>=4.0"
+  & .\python.exe -m pip install -r (Join-Path $AppDir "python/requirements.txt")
 } finally {
   Pop-Location
 }

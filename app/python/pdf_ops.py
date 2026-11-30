@@ -957,8 +957,9 @@ def apply_annotations(input_path: str, output_path: str, canvases_px_by_page: di
         buf.seek(0)
 
         overlay = PdfReader(buf)
-        _merge_overlay_page(page, overlay.pages[0])
-        writer.add_page(page)
+        # pypdf >= 7 : la fusion exige une page déjà rattachée au document de sortie.
+        out_page = writer.add_page(page)
+        _merge_overlay_page(out_page, overlay.pages[0])
 
     _atomic_write_pdf(writer, output_path)
     return output_path

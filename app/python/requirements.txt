@@ -1,5 +1,8 @@
 # Service local Mani PDF (pdf_service.py)
-pypdf>=4.0
-reportlab>=4.0
+# Versions figées : l'installateur et la CI doivent livrer exactement ce qui a été testé
+# (pypdf 7.0 a cassé l'export du jour au lendemain). Les relever après tests.
+pypdf==7.2.0
+reportlab==5.1.2
+pillow==13.0.0
 # Contrats P1 — validation JSON Schema partagée (Node Ajv + Python)
-jsonschema>=4.0
+jsonschema==4.26.0

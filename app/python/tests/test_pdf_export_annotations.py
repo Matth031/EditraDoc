@@ -372,11 +372,13 @@ class TestPdfExportAnnotations(unittest.TestCase):
                 },
             )
             reader = PdfReader(out)
-            text = (reader.pages[0].extract_text() or "").replace("\n", " ")
+            raw_text = reader.pages[0].extract_text() or ""
+            text = raw_text.replace("\n", " ")
             self.assertIn("voir si", text)
             self.assertIn("encore", text)
             self.assertIn("!", text)
-            self.assertNotRegex(text, r"encore\s*!$")
+            # La seconde ligne commence bien après un retour à la ligne (texte non aplati).
+            self.assertRegex(raw_text, r"voir si[ \t]*\n[ \t]*\S+ marche")
 
     def test_apply_annotations_text_multipage_page1_and_page4(self):
         """Régression : annotations texte sur pages 1 et 4 exportées toutes les deux."""
