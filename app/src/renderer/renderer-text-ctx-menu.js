@@ -204,7 +204,7 @@
    * Choisit l'erreur / le mot dictionnaire à partir du plain + sélection éditeur.
    * @param {string} plain
    * @param {{ selStart: number, selEnd: number, hasSel: boolean }} selection
-   * @param {Array<{ word?: string, start?: number, end?: number, suggestions?: string[] }>} errors
+   * @param {Array<{ word?: string, start?: number, end?: number }>} errors
    */
   function resolveSpellTarget(plain, selection, errors) {
     const { selStart, selEnd, hasSel } = selection;
@@ -238,11 +238,47 @@
     };
   }
 
+  /** Ajoute au panneau les boutons de remplacement. */
+  function renderSpellSuggestionButtons(d, sugEl, suggestions) {
+    sugEl.innerHTML = "";
+    if (!suggestions.length) return;
+    const lab = document.createElement("div");
+    lab.className = "ctx-spell-sug-label";
+    lab.textContent = d.t("ctxSpellReplace");
+    sugEl.appendChild(lab);
+    suggestions.forEach((sug) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = sug;
+      b.addEventListener("click", () => {
+        void applySpellSuggestionToContextTarget(sug);
+      });
+      sugEl.appendChild(b);
+    });
+  }
+
+  /** Suggestions calculées à la demande, pour le seul mot affiché (calcul parfois long). */
+  async function loadSpellSuggestions(d, api, mySeq, request, sugEl) {
+    if (!api.spellcheckSuggest) return;
+    const pendingEl = document.createElement("div");
+    pendingEl.className = "ctx-spell-sug-label";
+    pendingEl.textContent = d.t("ctxSpellLoading");
+    sugEl.appendChild(pendingEl);
+    let res;
+    try {
+      res = await api.spellcheckSuggest(request);
+    } catch {
+      res = { ok: false, suggestions: [] };
+    }
+    if (mySeq !== spellCtxMenuSeq) return;
+    renderSpellSuggestionButtons(d, sugEl, res?.ok ? res.suggestions || [] : []);
+  }
+
   /**
-   * Remplit statut / mot / suggestions du panneau orthographe (sans IPC dico).
+   * Remplit statut / mot du panneau orthographe (sans IPC dico).
    */
   function renderSpellCtxUi(d, res, errors, targetErr, els) {
-    const { statusEl, wordRow, wordVal, sugEl } = els;
+    const { statusEl, wordRow, wordVal } = els;
 
     if (statusEl) {
       if (!res?.ok) {
@@ -255,22 +291,6 @@
     if (targetErr && wordRow && wordVal) {
       wordRow.classList.remove("hidden");
       wordVal.textContent = targetErr.word;
-    }
-
-    if (targetErr && Array.isArray(targetErr.suggestions) && targetErr.suggestions.length) {
-      const lab = document.createElement("div");
-      lab.className = "ctx-spell-sug-label";
-      lab.textContent = d.t("ctxSpellReplace");
-      sugEl.appendChild(lab);
-      targetErr.suggestions.forEach((sug) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = sug;
-        b.addEventListener("click", () => {
-          void applySpellSuggestionToContextTarget(sug);
-        });
-        sugEl.appendChild(b);
-      });
     }
   }
 
@@ -386,6 +406,9 @@
     const els = { statusEl, wordRow, wordVal, sugEl, addBtn, remBtn };
     renderSpellCtxUi(d, res, errors, targetErr, els);
     await wireSpellDictButtons(d, api, mySeq, targetErr, els);
+    if (targetErr && mySeq === spellCtxMenuSeq) {
+      await loadSpellSuggestions(d, api, mySeq, { lang, word: targetErr.word }, sugEl);
+    }
   }
 
   function runBackgroundSpellScanForTextAnnotations() {

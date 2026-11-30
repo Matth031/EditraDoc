@@ -24,15 +24,29 @@ test("findMisspellings: mots corrects -> []", () => {
   assert.deepEqual(spellcheckService.findMisspellings(spell, "bonjour"), []);
 });
 
-test("findMisspellings: mot incorrect avec suggestions", () => {
+test("findMisspellings: repère le mot sans calculer de suggestions", () => {
   const spell = {
     correct: (w) => w !== "trste",
-    suggest: (w) => (w === "trste" ? ["triste"] : [])
+    suggest: () => assert.fail("suggest() ne doit pas être appelé pendant l'analyse")
   };
   const r = spellcheckService.findMisspellings(spell, "je suis trste");
-  assert.equal(r.length, 1);
-  assert.equal(r[0].word, "trste");
-  assert.ok(r[0].suggestions.includes("triste"));
+  assert.deepEqual(r, [{ word: "trste", start: 8, end: 13 }]);
+});
+
+test("suggestWord: calcule une seule fois par mot, jusqu'à invalidateAll", () => {
+  let calls = 0;
+  const spell = {
+    suggest: () => {
+      calls += 1;
+      return ["triste"];
+    }
+  };
+  assert.deepEqual(spellcheckService.suggestWord(spell, "fr-FR", "trste"), ["triste"]);
+  assert.deepEqual(spellcheckService.suggestWord(spell, "fr-FR", "trste"), ["triste"]);
+  assert.equal(calls, 1);
+  spellcheckService.invalidateAll();
+  spellcheckService.suggestWord(spell, "fr-FR", "trste");
+  assert.equal(calls, 2);
 });
 
 test("findMisspellings: mot d'une lettre ignoré", () => {

@@ -135,6 +135,7 @@ contextBridge.exposeInMainWorld("maniPdfApi", {
   onUpdateStatusChanged: (cb) => ipcRenderer.on("update:status-changed", (_, status) => cb(status)),
   setSpellcheckLanguages: (langs) => ipcRenderer.invoke("spellcheck:set-languages", langs),
   spellcheckAnalyze: (payload) => spellcheckAnalyzeWithPerf(payload),
+  spellcheckSuggest: (payload) => ipcRenderer.invoke("spellcheck:suggest", payload),
   spellcheckAddWord: (word) => ipcRenderer.invoke("spellcheck:add-word", { word }),
   spellcheckRemoveWord: (word) => ipcRenderer.invoke("spellcheck:remove-word", { word }),
   spellcheckIsCustomWord: (word) => ipcRenderer.invoke("spellcheck:is-custom-word", { word }),

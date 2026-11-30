@@ -60,7 +60,7 @@ const {
   isPythonExternalAttach,
   resolvePythonServiceToken
 } = require("./lib/python-external-attach");
-const spellcheckService = require("./spellcheck-service");
+const { createSpellcheckClient } = require("./spellcheck-client");
 const MENU_I18N = require("../lib/menu-i18n-data");
 
 // Journal d'erreurs : logs.txt à la racine d'installation (voir logger.js).
@@ -451,6 +451,30 @@ function normalizeSpellcheckLanguage(lang) {
   return null;
 }
 
+const spellcheckClient = createSpellcheckClient({
+  log: (scope, message, data) => logWarn(scope, message, data)
+});
+
+/** Mots ajoutés par l'utilisateur au dictionnaire personnel. */
+async function listPersonalSpellWords() {
+  const ses = mainWindow?.webContents?.session;
+  if (!ses?.listWordsInSpellCheckerDictionary) return [];
+  try {
+    return await ses.listWordsInSpellCheckerDictionary();
+  } catch {
+    /* intentional: merge OS spell dictionary best-effort */
+    return [];
+  }
+}
+
+/** Oublie dictionnaires et suggestions après un changement du dictionnaire personnel. */
+function reloadSpellcheckDictionaries(reason) {
+  spellcheckClient.invalidate().catch((err) => {
+    logWarn("spellcheck", "invalidate exception", { message: err?.message || String(err) });
+  });
+  warmSpellcheckDictionariesBackground(reason);
+}
+
 /** Langues Hunspell à garder chaudes : UI + fr-FR si différent. */
 function spellcheckLangKeysForUi(uiLang) {
   const primary = normalizeSpellcheckLanguage(uiLang);
@@ -464,11 +488,11 @@ function spellcheckLangKeysForUi(uiLang) {
 function warmSpellcheckDictionariesBackground(reason) {
   const langs = spellcheckLangKeysForUi(uiLanguage);
   const started = performance.now();
-  void spellcheckService
-    .warmLanguages(langs)
+  void spellcheckClient
+    .warm(langs)
     .then((results) => {
       const ms = performance.now() - started;
-      const loaded = langs.filter((k, i) => results[i] != null);
+      const loaded = langs.filter((k, i) => results[i]);
       logInfo("spellcheck:warm", "dictionnaires precharges", {
         reason,
         langs,
@@ -1628,63 +1652,37 @@ ipcMain.handle("spellcheck:set-languages", async (_, input) => {
 });
 
 ipcMain.handle("spellcheck:analyze", async (_, payload) => {
-  const langRaw = payload?.lang;
   const text = payload?.text != null ? String(payload.text) : "";
-  const lang = normalizeSpellcheckLanguage(langRaw) || normalizeSpellcheckLanguage("fr") || "fr-FR";
-  const spellDiagEnabled = process.env.MANI_PDF_SPELLCHECK_DIAG === "1";
-  /** @type {Record<string, unknown> | null} */
-  let diag = spellDiagEnabled
-    ? {
-        textLen: text.length,
-        lang,
-        spellWasLoadedBefore: spellcheckService.isSpellLoaded(lang)
-      }
-    : null;
-  const totalStart = spellDiagEnabled ? performance.now() : 0;
+  const lang = normalizeSpellcheckLanguage(payload?.lang) || "fr-FR";
+  const diagEnabled = process.env.MANI_PDF_SPELLCHECK_DIAG === "1";
+  const started = performance.now();
   try {
-    const getSpellStart = spellDiagEnabled ? performance.now() : 0;
-    const spell = await spellcheckService.getSpell(lang);
-    if (diag) {
-      diag.getSpellMs = performance.now() - getSpellStart;
-      diag.spellLoadedAfter = spellcheckService.isSpellLoaded(lang);
-    }
-    if (!spell) {
+    const personalWords = await listPersonalSpellWords();
+    const result = await spellcheckClient.analyze({ lang, text, personalWords, diag: diagEnabled });
+    if (result.reason === "no-dict") {
       logWarn("spellcheck", "moteur indisponible (dictionnaire non chargé)", {
         lang,
         textLen: text.length
       });
-      return { ok: false, errors: [], reason: "no-dict", ...(diag ? { _diag: diag } : {}) };
     }
-    const ses = mainWindow?.webContents?.session;
-    if (ses?.listWordsInSpellCheckerDictionary) {
-      try {
-        const listStart = spellDiagEnabled ? performance.now() : 0;
-        const words = await ses.listWordsInSpellCheckerDictionary();
-        if (diag) {
-          diag.listPersonalWordsMs = performance.now() - listStart;
-          diag.personalWordCount = Array.isArray(words) ? words.length : 0;
-        }
-        const mergeStart = spellDiagEnabled ? performance.now() : 0;
-        spellcheckService.mergePersonalWords(spell, words);
-        if (diag) diag.mergePersonalWordsMs = performance.now() - mergeStart;
-      } catch {
-        /* intentional: merge OS spell dictionary best-effort */
-      }
-    }
-    const analyzeStart = spellDiagEnabled ? performance.now() : 0;
-    const analyzeDiag = diag ? {} : null;
-    const errors = spellcheckService.findMisspellings(spell, text, analyzeDiag);
-    if (diag) {
-      diag.findMisspellingsMs = performance.now() - analyzeStart;
-      if (analyzeDiag) Object.assign(diag, analyzeDiag);
-      diag.errorCount = errors.length;
-      diag.totalHandlerMs = performance.now() - totalStart;
-    }
-    return { ok: true, errors, ...(diag ? { _diag: diag } : {}) };
+    if (result._diag) result._diag.totalHandlerMs = performance.now() - started;
+    return result;
   } catch (e) {
     logWarn("spellcheck", "analyze exception", { message: e?.message || String(e) });
-    if (diag) diag.totalHandlerMs = performance.now() - totalStart;
-    return { ok: false, errors: [], reason: "exception", ...(diag ? { _diag: diag } : {}) };
+    return { ok: false, errors: [], reason: "exception" };
+  }
+});
+
+ipcMain.handle("spellcheck:suggest", async (_, payload) => {
+  const word = String(payload?.word || "").trim();
+  const lang = normalizeSpellcheckLanguage(payload?.lang) || "fr-FR";
+  if (!word || word.length > 100) return { ok: false, suggestions: [] };
+  try {
+    const personalWords = await listPersonalSpellWords();
+    return await spellcheckClient.suggest({ lang, word, personalWords });
+  } catch (e) {
+    logWarn("spellcheck", "suggest exception", { message: e?.message || String(e) });
+    return { ok: false, suggestions: [], reason: "exception" };
   }
 });
 
@@ -1695,8 +1693,7 @@ ipcMain.handle("spellcheck:add-word", async (_, payload) => {
   if (!ses?.addWordToSpellCheckerDictionary) return { ok: false };
   try {
     const ok = ses.addWordToSpellCheckerDictionary(w);
-    spellcheckService.invalidateAll();
-    warmSpellcheckDictionariesBackground("personal-dict-add");
+    reloadSpellcheckDictionaries("personal-dict-add");
     return { ok: Boolean(ok) };
   } catch {
     return { ok: false };
@@ -1710,8 +1707,7 @@ ipcMain.handle("spellcheck:remove-word", async (_, payload) => {
   if (!ses?.removeWordFromSpellCheckerDictionary) return { ok: false };
   try {
     const ok = ses.removeWordFromSpellCheckerDictionary(w);
-    spellcheckService.invalidateAll();
-    warmSpellcheckDictionariesBackground("personal-dict-remove");
+    reloadSpellcheckDictionaries("personal-dict-remove");
     return { ok: Boolean(ok) };
   } catch {
     return { ok: false };
@@ -1785,6 +1781,7 @@ app.on("before-quit", () => {
 });
 
 app.on("will-quit", () => {
+  spellcheckClient.dispose().catch(() => {});
   stopPythonService();
 });
 
