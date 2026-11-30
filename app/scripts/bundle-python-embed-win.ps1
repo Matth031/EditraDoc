@@ -15,7 +15,10 @@ if (-not (Test-Path $pythonExe)) {
   $zipPath = Join-Path $env:TEMP $ZipName
   Invoke-WebRequest -Uri $Url -OutFile $zipPath
   Write-Host "[bundle-python] Extraction vers $Target"
-  Expand-Archive -Path $zipPath -DestinationPath $Target -Force
+  # tar (bsdtar, intégré à Windows) : Expand-Archive échoue sur les runners GitHub quand Windows
+  # PowerShell est lancé depuis pwsh (surcharge ExtractToDirectory introuvable).
+  & "$env:SystemRoot\System32\tar.exe" -xf $zipPath -C $Target
+  if ($LASTEXITCODE -ne 0) { throw "[bundle-python] Extraction impossible (tar code $LASTEXITCODE)" }
 }
 
 # python311._pth : import site + Lib\site-packages (indispensable pour pip avec l'embeddable)
